@@ -1,0 +1,6 @@
+{
+  "name": "ApexPitch — eFootball League",
+  "description": "3D esports eFootball league management platform with live standings, player cards, screenshot OCR match verification, head-to-head analytics, and tournament administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
