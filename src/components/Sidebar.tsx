@@ -2,6 +2,7 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  Crown,
   GitCompareArrows,
   LayoutDashboard,
   LogIn,
@@ -33,6 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'h2h', label: 'Head-to-Head', icon: GitCompareArrows },
   { key: 'statistics', label: 'Statistics', icon: BarChart3 },
   { key: 'tournaments', label: 'Tournaments', icon: Shield },
+  { key: 'legends', label: 'Legends', icon: Crown },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  Crown,
   Plus,
   Swords,
   Target,
@@ -8,8 +9,10 @@ import {
   Users,
 } from 'lucide-react';
 import { HeroFootball3D } from '../components/three/HeroFootball3D.tsx';
+import { StadiumField3D } from '../components/three/StadiumField3D.tsx';
 import { AnimatedNumber } from '../components/AnimatedNumber.tsx';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
+import { FOOTBALL_LEGENDS } from '../data/legends.ts';
 import type { LeagueSummaryDTO, PageKey } from '../types/league.ts';
 
 interface DashboardPageProps {
@@ -386,6 +389,76 @@ export function DashboardPage({
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Interactive 3D Stadium Arena & Football Legends Showcase */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div className="xl:col-span-6 glass-panel rounded-3xl p-6 flex flex-col justify-between gap-4 border-white/10">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-xl font-bold text-white">3D Match Arena</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Drag to orbit the night stadium and shot arc</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('statistics')}
+              className="text-xs font-medium text-[#a3ff12] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              Analytics
+            </button>
+          </div>
+          <div className="h-[260px] sm:h-[290px] w-full flex items-center justify-center">
+            <StadiumField3D />
+          </div>
+        </div>
+
+        <div className="xl:col-span-6 glass-panel rounded-3xl p-6 flex flex-col justify-between gap-5 border-amber-400/20">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs text-amber-300 font-medium">
+                <Crown className="w-3.5 h-3.5" />
+                <span>Hall of Fame</span>
+              </div>
+              <h2 className="font-display text-xl font-bold text-white mt-0.5">
+                Football Legends
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('legends')}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#a3ff12] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              Explore 3D Cards
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 flex-1">
+            {FOOTBALL_LEGENDS.slice(0, 4).map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => onNavigate('legends')}
+                className={`text-left rounded-2xl p-4 bg-gradient-to-br ${l.accentGradient} border border-white/10 hover:border-amber-400/50 transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-[118px]`}
+              >
+                <div className="flex items-start justify-between">
+                  <span className="font-display text-2xl font-bold text-amber-300 tabular-nums leading-none">
+                    {l.rating}
+                  </span>
+                  <span className="text-[11px] font-mono text-white/70">#{l.shirtNumber}</span>
+                </div>
+                <div className="mt-4">
+                  <div className="font-display text-base font-bold text-white truncate">
+                    {l.name}
+                  </div>
+                  <div className="text-[11px] text-slate-300 truncate">
+                    {l.position} · {l.country}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
     </div>

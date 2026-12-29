@@ -12,6 +12,7 @@ import { GoalScorersPage } from './pages/GoalScorersPage.tsx';
 import { HeadToHeadPage } from './pages/HeadToHeadPage.tsx';
 import { StatisticsPage } from './pages/StatisticsPage.tsx';
 import { TournamentsPage } from './pages/TournamentsPage.tsx';
+import { LegendsPage } from './pages/LegendsPage.tsx';
 import { SettingsAdminPage } from './pages/SettingsAdminPage.tsx';
 import type {
   AuthProfile,
@@ -294,6 +295,7 @@ export default function App() {
                     }}
                   />
                 )}
+                {activePage === 'legends' && <LegendsPage />}
                 {activePage === 'settings' && (
                   <SettingsAdminPage
                     userProfile={userProfile}

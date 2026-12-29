@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Target } from 'lucide-react';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
+import { GoldenBoot3D } from '../components/three/GoldenBoot3D.tsx';
 import type { PlayerStandingDTO } from '../types/league.ts';
 
 interface GoalScorersPageProps {
@@ -22,50 +23,56 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
         </p>
       </div>
 
-      {/* Golden boot spotlight */}
+      {/* Golden boot spotlight with 3D Golden Boot Trophy */}
       {leader && (
-        <section className="glass-panel rounded-3xl p-6 sm:p-8 border-[#a3ff12]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <PlayerAvatar
-              username={leader.username}
-              teamTag={leader.teamTag}
-              avatarUrl={leader.avatarUrl}
-              size="xl"
-              rank={1}
-            />
-            <div>
-              <div className="flex items-center gap-2 text-xs text-[#a3ff12] font-medium">
-                <Target className="w-3.5 h-3.5" />
-                <span>Current Top Scorer</span>
+        <section className="glass-panel rounded-3xl p-6 sm:p-8 border-[#a3ff12]/25 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex items-center gap-5">
+              <PlayerAvatar
+                username={leader.username}
+                teamTag={leader.teamTag}
+                avatarUrl={leader.avatarUrl}
+                size="xl"
+                rank={1}
+              />
+              <div>
+                <div className="flex items-center gap-2 text-xs text-[#a3ff12] font-medium">
+                  <Target className="w-3.5 h-3.5" />
+                  <span>Current Top Scorer</span>
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                  {leader.username}
+                </h2>
+                <p className="text-sm text-slate-400">
+                  {leader.preferredClub} · {leader.played} matches played
+                </p>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
-                {leader.username}
-              </h2>
-              <p className="text-sm text-slate-400">
-                {leader.preferredClub} · {leader.played} matches played
-              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 sm:gap-6 max-w-md text-center">
+              <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-3">
+                <div className="font-display text-3xl font-bold text-[#a3ff12] glow-lime tabular-nums">
+                  {leader.goalsFor}
+                </div>
+                <div className="text-xs text-slate-400 mt-1">Goals</div>
+              </div>
+              <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-3">
+                <div className="font-display text-3xl font-bold text-white tabular-nums">
+                  {leader.assists}
+                </div>
+                <div className="text-xs text-slate-400 mt-1">Assists</div>
+              </div>
+              <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-3">
+                <div className="font-display text-3xl font-bold text-emerald-400 tabular-nums">
+                  {leader.goalsPerMatch.toFixed(2)}
+                </div>
+                <div className="text-xs text-slate-400 mt-1">Goals / Match</div>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-6 sm:gap-8 text-center">
-            <div>
-              <div className="font-display text-3xl sm:text-4xl font-bold text-[#a3ff12] glow-lime tabular-nums">
-                {leader.goalsFor}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">Goals</div>
-            </div>
-            <div>
-              <div className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums">
-                {leader.assists}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">Assists</div>
-            </div>
-            <div>
-              <div className="font-display text-3xl sm:text-4xl font-bold text-emerald-400 tabular-nums">
-                {leader.goalsPerMatch.toFixed(2)}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">Goals / Match</div>
-            </div>
+          <div className="lg:col-span-5 h-[240px] sm:h-[260px] flex items-center justify-center">
+            <GoldenBoot3D />
           </div>
         </section>
       )}
