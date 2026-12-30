@@ -13,6 +13,7 @@ export const users = pgTable('users', {
   uid: text('uid').notNull().unique(),
   email: text('email').notNull(),
   displayName: text('display_name'),
+  passwordHash: text('password_hash'),
   role: text('role').notNull().default('player'), // 'admin' | 'player'
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

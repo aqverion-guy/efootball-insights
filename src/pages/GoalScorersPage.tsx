@@ -25,7 +25,7 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
 
       {/* Golden boot spotlight with 3D Golden Boot Trophy */}
       {leader && (
-        <section className="glass-panel rounded-3xl p-6 sm:p-8 border-[#a3ff12]/25 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+        <section className="glass-panel rounded-3xl p-6 sm:p-8 border-[#ff2a3a]/25 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex items-center gap-5">
               <PlayerAvatar
@@ -36,7 +36,7 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
                 rank={1}
               />
               <div>
-                <div className="flex items-center gap-2 text-xs text-[#a3ff12] font-medium">
+                <div className="flex items-center gap-2 text-xs text-[#ff2a3a] font-medium">
                   <Target className="w-3.5 h-3.5" />
                   <span>Current Top Scorer</span>
                 </div>
@@ -50,20 +50,20 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
             </div>
 
             <div className="grid grid-cols-3 gap-4 sm:gap-6 max-w-md text-center">
-              <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-3">
-                <div className="font-display text-3xl font-bold text-[#a3ff12] glow-lime tabular-nums">
+              <div className="rounded-xl bg-[#050507]/60 border border-white/[0.06] py-3">
+                <div className="font-display text-3xl font-bold text-[#ff2a3a] glow-lime tabular-nums">
                   {leader.goalsFor}
                 </div>
                 <div className="text-xs text-slate-400 mt-1">Goals</div>
               </div>
-              <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-3">
+              <div className="rounded-xl bg-[#050507]/60 border border-white/[0.06] py-3">
                 <div className="font-display text-3xl font-bold text-white tabular-nums">
                   {leader.assists}
                 </div>
                 <div className="text-xs text-slate-400 mt-1">Assists</div>
               </div>
-              <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-3">
-                <div className="font-display text-3xl font-bold text-emerald-400 tabular-nums">
+              <div className="rounded-xl bg-[#050507]/60 border border-white/[0.06] py-3">
+                <div className="font-display text-3xl font-bold text-red-400 tabular-nums">
                   {leader.goalsPerMatch.toFixed(2)}
                 </div>
                 <div className="text-xs text-slate-400 mt-1">Goals / Match</div>
@@ -98,7 +98,7 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
                 <div className="sm:col-span-4 flex items-center gap-3 min-w-0">
                   <span
                     className={`w-6 font-mono text-sm font-bold tabular-nums shrink-0 ${
-                      idx === 0 ? 'text-amber-300' : idx < 3 ? 'text-[#a3ff12]' : 'text-slate-400'
+                      idx === 0 ? 'text-amber-300' : idx < 3 ? 'text-[#ff2a3a]' : 'text-slate-400'
                     }`}
                   >
                     #{idx + 1}
@@ -117,16 +117,16 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
                 </div>
 
                 <div className="sm:col-span-4">
-                  <div className="h-3 w-full rounded-full bg-[#05080f] border border-white/[0.06] overflow-hidden">
+                  <div className="h-3 w-full rounded-full bg-[#050507] border border-white/[0.06] overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
                       transition={{ duration: 0.65, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
                       className={`h-full rounded-full ${
                         idx === 0
-                          ? 'bg-gradient-to-r from-[#10b981] to-[#a3ff12]'
+                          ? 'bg-gradient-to-r from-[#dc2626] to-[#ff2a3a]'
                           : idx < 3
-                            ? 'bg-[#10b981]'
+                            ? 'bg-[#dc2626]'
                             : 'bg-slate-500'
                       }`}
                     />
@@ -136,7 +136,7 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
                 <div className="sm:col-span-4 flex items-center justify-between sm:grid sm:grid-cols-4 text-sm tabular-nums font-mono">
                   <div className="sm:text-right">
                     <span className="sm:hidden text-xs text-slate-400 mr-1">G:</span>
-                    <span className="font-bold text-[#a3ff12]">{p.goalsFor}</span>
+                    <span className="font-bold text-[#ff2a3a]">{p.goalsFor}</span>
                   </div>
                   <div className="sm:text-right">
                     <span className="sm:hidden text-xs text-slate-400 mr-1">A:</span>
@@ -144,7 +144,7 @@ export function GoalScorersPage({ scorers }: GoalScorersPageProps) {
                   </div>
                   <div className="sm:col-span-2 sm:text-right">
                     <span className="sm:hidden text-xs text-slate-400 mr-1">G/M:</span>
-                    <span className="text-emerald-400">{p.goalsPerMatch.toFixed(2)}</span>
+                    <span className="text-red-400">{p.goalsPerMatch.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

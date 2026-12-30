@@ -2,9 +2,10 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
-import { auth, authFetch, logOut, publicFetch, signInWithGoogle } from './lib/firebase.ts';
-import { isStandaloneMode, LOCAL_ADMIN_PROFILE } from './lib/localLeagueStore.ts';
+import { auth, authFetch, getSessionToken, logOut, publicFetch, signInWithGoogle } from './lib/firebase.ts';
+import { isStandaloneMode } from './lib/localLeagueStore.ts';
 import { Sidebar } from './components/Sidebar.tsx';
+import { AuthModal } from './components/AuthModal.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 
 const PlayersPage = lazy(() =>
@@ -28,9 +29,6 @@ const StatisticsPage = lazy(() =>
 const TournamentsPage = lazy(() =>
   import('./pages/TournamentsPage.tsx').then((m) => ({ default: m.TournamentsPage })),
 );
-const LegendsPage = lazy(() =>
-  import('./pages/LegendsPage.tsx').then((m) => ({ default: m.LegendsPage })),
-);
 const SettingsAdminPage = lazy(() =>
   import('./pages/SettingsAdminPage.tsx').then((m) => ({ default: m.SettingsAdminPage })),
 );
@@ -53,6 +51,7 @@ export default function App() {
   const [h2hPlayerAId, setH2hPlayerAId] = useState<number | null>(null);
 
   const [userProfile, setUserProfile] = useState<AuthProfile | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -62,15 +61,16 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync auth session (standalone mode uses Local Admin with no Google Sign-In required)
+  // Sync Firebase Google session when running on the live server (never auto-login as admin)
   useEffect(() => {
     if (isStandaloneMode()) {
-      setUserProfile(LOCAL_ADMIN_PROFILE);
       return;
     }
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
-        setUserProfile(null);
+        if (!getSessionToken()) {
+          setUserProfile(null);
+        }
         return;
       }
       try {
@@ -91,7 +91,6 @@ export default function App() {
     const query = sid ? `?seasonId=${sid}` : '';
     try {
       setError(null);
-      // Fire public reads immediately without waiting for Firebase Auth initialization.
       const matchPromise = publicFetch(`/api/matches${query}`)
         .then(async (res) => {
           if (!res.ok) return null;
@@ -105,9 +104,6 @@ export default function App() {
       }
       const sumJson = (await sumRes.json()) as LeagueSummaryDTO;
       setSummary(sumJson);
-      if (isStandaloneMode()) {
-        setUserProfile((prev) => prev ?? LOCAL_ADMIN_PROFILE);
-      }
       if (sid === null && sumJson.activeSeason) {
         setSelectedSeasonId(sumJson.activeSeason.id);
       }
@@ -127,11 +123,12 @@ export default function App() {
     fetchLeagueData();
   }, [fetchLeagueData]);
 
-  const handleSignIn = async () => {
-    if (isStandaloneMode()) {
-      setUserProfile(LOCAL_ADMIN_PROFILE);
-      return;
-    }
+  const handleOpenSignIn = () => {
+    setAuthError(null);
+    setAuthModalOpen(true);
+  };
+
+  const handleGoogleSignIn = async () => {
     setAuthLoading(true);
     setAuthError(null);
     try {
@@ -140,18 +137,18 @@ export default function App() {
       const msg = err instanceof Error ? err.message : 'Sign-in was cancelled or failed.';
       setAuthError(msg);
       window.setTimeout(() => setAuthError(null), 5000);
+      throw err;
     } finally {
       setAuthLoading(false);
     }
   };
 
   const handleSignOut = async () => {
-    if (isStandaloneMode()) {
-      setUserProfile(null);
-      return;
-    }
     await logOut();
     setUserProfile(null);
+    if (activePage === 'settings') {
+      setActivePage('dashboard');
+    }
   };
 
   const navigate = (page: PageKey) => {
@@ -162,7 +159,7 @@ export default function App() {
   const pendingCount = summary?.totals.matchesPending ?? 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#05080f] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#050507] text-slate-100">
       <Sidebar
         activePage={activePage}
         onSelect={(page) => {
@@ -177,7 +174,7 @@ export default function App() {
         pendingCount={pendingCount}
         userProfile={userProfile}
         authLoading={authLoading}
-        onSignIn={handleSignIn}
+        onSignIn={handleOpenSignIn}
         onSignOut={handleSignOut}
       />
 
@@ -210,7 +207,7 @@ export default function App() {
                     setSelectedSeasonId(nextId);
                     fetchLeagueData(nextId);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#0e1729] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-[#a3ff12]/40"
+                  className="px-3 py-1.5 rounded-lg bg-[#14141b] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-[#ff2a3a]/40"
                 >
                   {summary.seasons.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -223,7 +220,7 @@ export default function App() {
                 type="button"
                 onClick={() => fetchLeagueData()}
                 title="Refresh league data"
-                className="p-2 rounded-lg bg-[#0e1729] border border-white/10 text-slate-300 hover:text-[#a3ff12] hover:border-[#a3ff12]/35 transition-colors cursor-pointer"
+                className="p-2 rounded-lg bg-[#14141b] border border-white/10 text-slate-300 hover:text-[#ff2a3a] hover:border-[#ff2a3a]/35 transition-colors cursor-pointer"
                 aria-label="Refresh data"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -252,13 +249,13 @@ export default function App() {
 
           {loading && !summary ? (
             <div className="space-y-6 animate-pulse">
-              <div className="h-[380px] rounded-3xl bg-[#0e1729]/70 border border-white/5" />
+              <div className="h-[380px] rounded-3xl bg-[#14141b]/70 border border-white/5" />
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
                 {[1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-32 rounded-2xl bg-[#0e1729]/70 border border-white/5" />
+                  <div key={n} className="h-32 rounded-2xl bg-[#14141b]/70 border border-white/5" />
                 ))}
               </div>
-              <div className="h-64 rounded-2xl bg-[#0e1729]/70 border border-white/5" />
+              <div className="h-64 rounded-2xl bg-[#14141b]/70 border border-white/5" />
             </div>
           ) : summary ? (
             <AnimatePresence mode="wait">
@@ -282,8 +279,8 @@ export default function App() {
                 <Suspense
                   fallback={
                     <div className="space-y-4 animate-pulse">
-                      <div className="h-28 rounded-2xl bg-[#0e1729]/70 border border-white/5" />
-                      <div className="h-72 rounded-2xl bg-[#0e1729]/70 border border-white/5" />
+                      <div className="h-28 rounded-2xl bg-[#14141b]/70 border border-white/5" />
+                      <div className="h-72 rounded-2xl bg-[#14141b]/70 border border-white/5" />
                     </div>
                   }
                 >
@@ -315,7 +312,7 @@ export default function App() {
                       activeSeasonId={summary.activeSeason?.id ?? null}
                       userProfile={userProfile}
                       initialTab={matchesInitialTab}
-                      onRequireSignIn={handleSignIn}
+                      onRequireSignIn={handleOpenSignIn}
                       onRefresh={() => fetchLeagueData()}
                     />
                   )}
@@ -344,7 +341,6 @@ export default function App() {
                       }}
                     />
                   )}
-                  {activePage === 'legends' && <LegendsPage />}
                   {activePage === 'settings' && (
                     <SettingsAdminPage
                       userProfile={userProfile}
@@ -354,7 +350,7 @@ export default function App() {
                       seasons={summary.seasons}
                       activeSeason={summary.activeSeason}
                       initialAdminTab={adminInitialTab}
-                      onSignIn={handleSignIn}
+                      onSignIn={handleOpenSignIn}
                       onSignOut={handleSignOut}
                       onRefresh={() => fetchLeagueData()}
                     />
@@ -365,6 +361,17 @@ export default function App() {
           ) : null}
         </div>
       </main>
+
+      <AuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={(profile) => {
+          setUserProfile(profile);
+          fetchLeagueData();
+        }}
+        onGoogleSignIn={handleGoogleSignIn}
+        googleLoading={authLoading}
+      />
     </div>
   );
 }

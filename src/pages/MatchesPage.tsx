@@ -323,12 +323,12 @@ export function MatchesPage({
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0e1729] border border-white/10 self-start">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#14141b] border border-white/10 self-start">
           <button
             type="button"
             onClick={() => setTab('history')}
             className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === 'history' ? 'bg-[#a3ff12] text-[#05080f]' : 'text-slate-400 hover:text-white'
+              tab === 'history' ? 'bg-[#ff2a3a] text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
             Match History ({matches.length})
@@ -337,7 +337,7 @@ export function MatchesPage({
             type="button"
             onClick={() => setTab('record')}
             className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === 'record' ? 'bg-[#a3ff12] text-[#05080f]' : 'text-slate-400 hover:text-white'
+              tab === 'record' ? 'bg-[#ff2a3a] text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
             Record Match
@@ -352,7 +352,7 @@ export function MatchesPage({
             <select
               value={playerFilter}
               onChange={(e) => setPlayerFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+              className="px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
             >
               <option value="all">All players</option>
               {players.map((p) => (
@@ -364,7 +364,7 @@ export function MatchesPage({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-              className="px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+              className="px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
             >
               <option value="all">All statuses</option>
               <option value="approved">Approved</option>
@@ -374,7 +374,7 @@ export function MatchesPage({
             <select
               value={outcomeFilter}
               onChange={(e) => setOutcomeFilter(e.target.value as typeof outcomeFilter)}
-              className="px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+              className="px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
             >
               <option value="all">All outcomes</option>
               <option value="win">Decisive wins</option>
@@ -385,7 +385,7 @@ export function MatchesPage({
                 type="date"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
               />
               {dateFilter && (
                 <button
@@ -407,7 +407,7 @@ export function MatchesPage({
               <button
                 type="button"
                 onClick={() => setTab('record')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#a3ff12] text-[#05080f] text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ff2a3a] text-white text-sm font-semibold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Record Match
@@ -418,7 +418,7 @@ export function MatchesPage({
               {filteredMatches.map((m) => {
                 const statusInfo =
                   m.status === 'approved'
-                    ? { label: 'Approved', icon: CheckCircle2, color: 'text-emerald-400' }
+                    ? { label: 'Approved', icon: CheckCircle2, color: 'text-red-400' }
                     : m.status === 'pending'
                       ? { label: 'Pending review', icon: Clock, color: 'text-amber-300' }
                       : { label: 'Rejected', icon: XCircle, color: 'text-rose-400' };
@@ -470,7 +470,7 @@ export function MatchesPage({
                       </div>
 
                       <div className="col-span-3 flex items-center justify-center">
-                        <div className="px-4 py-1.5 rounded-xl bg-[#05080f] border border-white/10 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#a3ff12]">
+                        <div className="px-4 py-1.5 rounded-xl bg-[#050507] border border-white/10 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#ff2a3a]">
                           {m.player1Score} – {m.player2Score}
                         </div>
                       </div>
@@ -517,7 +517,7 @@ export function MatchesPage({
                       <button
                         type="button"
                         onClick={() => openScreenshot(m)}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a3ff12] hover:underline cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ff2a3a] hover:underline cursor-pointer whitespace-nowrap"
                       >
                         <ImageIcon className="w-3.5 h-3.5" />
                         View Screenshot
@@ -554,7 +554,7 @@ export function MatchesPage({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="w-full rounded-2xl border border-dashed border-white/20 hover:border-[#a3ff12]/50 bg-[#05080f]/60 p-6 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer min-h-[180px]"
+              className="w-full rounded-2xl border border-dashed border-white/20 hover:border-[#ff2a3a]/50 bg-[#050507]/60 p-6 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer min-h-[180px]"
             >
               {screenshotData ? (
                 <img
@@ -564,7 +564,7 @@ export function MatchesPage({
                 />
               ) : (
                 <>
-                  <Upload className="w-7 h-7 text-[#a3ff12]" />
+                  <Upload className="w-7 h-7 text-[#ff2a3a]" />
                   <span className="text-sm font-medium text-white">
                     Upload Match Screenshot
                   </span>
@@ -580,7 +580,7 @@ export function MatchesPage({
                 type="button"
                 onClick={runOcrScan}
                 disabled={!screenshotData || ocrLoading}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-500 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#dc2626] hover:bg-emerald-500 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap"
               >
                 <ScanLine className="w-4 h-4" />
                 {ocrLoading ? 'Scanning...' : 'Extract with OCR'}
@@ -600,8 +600,8 @@ export function MatchesPage({
             </div>
 
             {ocrResult && (
-              <div className="rounded-xl bg-[#05080f]/80 border border-[#a3ff12]/25 p-4 space-y-1.5 text-xs">
-                <div className="font-semibold text-[#a3ff12]">
+              <div className="rounded-xl bg-[#050507]/80 border border-[#ff2a3a]/25 p-4 space-y-1.5 text-xs">
+                <div className="font-semibold text-[#ff2a3a]">
                   Extracted Preview (Confidence: {ocrResult.confidence})
                 </div>
                 <p className="text-slate-300 leading-relaxed">{ocrResult.rawSummary}</p>
@@ -631,7 +631,7 @@ export function MatchesPage({
               <div
                 className={`rounded-xl px-4 py-3 text-sm border ${
                   feedback.type === 'success'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                    ? 'bg-red-500/10 border-red-500/30 text-red-300'
                     : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
                 }`}
               >
@@ -645,7 +645,7 @@ export function MatchesPage({
                 <select
                   value={p1Id}
                   onChange={(e) => setP1Id(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
                 >
                   {players.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -659,7 +659,7 @@ export function MatchesPage({
                 <select
                   value={p2Id}
                   onChange={(e) => setP2Id(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
                 >
                   {players.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -679,7 +679,7 @@ export function MatchesPage({
                   max={99}
                   value={p1Score}
                   onChange={(e) => setP1Score(Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-lg font-mono font-bold text-[#a3ff12] text-center focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-lg font-mono font-bold text-[#ff2a3a] text-center focus:outline-none focus:border-[#ff2a3a]/50"
                 />
               </div>
               <div className="space-y-1.5">
@@ -690,7 +690,7 @@ export function MatchesPage({
                   max={99}
                   value={p2Score}
                   onChange={(e) => setP2Score(Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-lg font-mono font-bold text-[#a3ff12] text-center focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-lg font-mono font-bold text-[#ff2a3a] text-center focus:outline-none focus:border-[#ff2a3a]/50"
                 />
               </div>
               <div className="space-y-1.5 col-span-2">
@@ -699,7 +699,7 @@ export function MatchesPage({
                   type="date"
                   value={matchDate}
                   onChange={(e) => setMatchDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
                 />
               </div>
             </div>
@@ -710,7 +710,7 @@ export function MatchesPage({
                 <select
                   value={tournamentId}
                   onChange={(e) => setTournamentId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
                 >
                   <option value="">Default Active League</option>
                   {tournaments.map((t) => (
@@ -727,7 +727,7 @@ export function MatchesPage({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional matchday notes..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#a3ff12]/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#ff2a3a]/50"
                 />
               </div>
             </div>
@@ -761,7 +761,7 @@ export function MatchesPage({
                   {goals.map((g, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-12 gap-2 items-center rounded-xl bg-[#05080f]/60 border border-white/[0.06] p-2"
+                      className="grid grid-cols-12 gap-2 items-center rounded-xl bg-[#050507]/60 border border-white/[0.06] p-2"
                     >
                       <select
                         value={g.side}
@@ -770,7 +770,7 @@ export function MatchesPage({
                           next[idx] = { ...g, side: e.target.value as 'player1' | 'player2' };
                           setGoals(next);
                         }}
-                        className="col-span-3 px-2 py-1.5 rounded-lg bg-[#0e1729] border border-white/10 text-xs text-white"
+                        className="col-span-3 px-2 py-1.5 rounded-lg bg-[#14141b] border border-white/10 text-xs text-white"
                       >
                         <option value="player1">P1</option>
                         <option value="player2">P2</option>
@@ -784,7 +784,7 @@ export function MatchesPage({
                           next[idx] = { ...g, scorerName: e.target.value };
                           setGoals(next);
                         }}
-                        className="col-span-4 px-2.5 py-1.5 rounded-lg bg-[#0e1729] border border-white/10 text-xs text-white placeholder:text-slate-500"
+                        className="col-span-4 px-2.5 py-1.5 rounded-lg bg-[#14141b] border border-white/10 text-xs text-white placeholder:text-slate-500"
                       />
                       <input
                         type="text"
@@ -795,7 +795,7 @@ export function MatchesPage({
                           next[idx] = { ...g, assistName: e.target.value };
                           setGoals(next);
                         }}
-                        className="col-span-3 px-2.5 py-1.5 rounded-lg bg-[#0e1729] border border-white/10 text-xs text-white placeholder:text-slate-500"
+                        className="col-span-3 px-2.5 py-1.5 rounded-lg bg-[#14141b] border border-white/10 text-xs text-white placeholder:text-slate-500"
                       />
                       <button
                         type="button"
@@ -817,7 +817,7 @@ export function MatchesPage({
                   type="checkbox"
                   checked={autoApprove}
                   onChange={(e) => setAutoApprove(e.target.checked)}
-                  className="accent-[#a3ff12] w-4 h-4 rounded"
+                  className="accent-[#ff2a3a] w-4 h-4 rounded"
                 />
                 Approve immediately and recalculate standings
               </label>
@@ -826,7 +826,7 @@ export function MatchesPage({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-5 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-bold transition-colors cursor-pointer glow-emerald disabled:opacity-50"
+              className="w-full py-3 px-5 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-bold transition-colors cursor-pointer glow-emerald disabled:opacity-50"
             >
               {!userProfile
                 ? 'Sign In to Submit Match'
@@ -867,7 +867,7 @@ export function MatchesPage({
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="rounded-xl bg-[#05080f] border border-white/10 min-h-[240px] flex items-center justify-center overflow-hidden p-4">
+              <div className="rounded-xl bg-[#050507] border border-white/10 min-h-[240px] flex items-center justify-center overflow-hidden p-4">
                 {previewLoading ? (
                   <span className="text-sm text-slate-400">Loading screenshot...</span>
                 ) : previewImg ? (

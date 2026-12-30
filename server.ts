@@ -17,7 +17,13 @@ import {
   listMatches,
   listTournaments,
 } from './src/db/league.ts';
-import { listUsers, updateUserRole } from './src/db/users.ts';
+import {
+  createEmailUser,
+  getUserByEmailWithSecret,
+  listUsers,
+  updateUserRole,
+} from './src/db/users.ts';
+import { hashPassword, signSessionToken, verifyPassword } from './src/lib/sessionAuth.ts';
 import {
   optionalAuth,
   requireAdmin,
@@ -101,6 +107,71 @@ function parseId(raw: string): number | null {
   const num = Number(raw);
   return Number.isInteger(num) && num > 0 ? num : null;
 }
+
+const registerSchema = z.object({
+  displayName: z.string().trim().min(2).max(50),
+  email: z.string().trim().email().max(120),
+  password: z.string().min(8).max(128),
+});
+
+const loginSchema = z.object({
+  email: z.string().trim().email().max(120),
+  password: z.string().min(1).max(128),
+});
+
+// Email/password authentication
+app.post('/api/auth/register', async (req: Request, res: Response) => {
+  try {
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid signup details.' });
+      return;
+    }
+    const existing = await getUserByEmailWithSecret(parsed.data.email);
+    if (existing) {
+      res.status(409).json({ error: 'An account with this email already exists.' });
+      return;
+    }
+    const user = await createEmailUser(
+      parsed.data.email,
+      parsed.data.displayName,
+      hashPassword(parsed.data.password),
+    );
+    const token = signSessionToken(user);
+    res.status(201).json({ user, token });
+  } catch (error) {
+    console.error('POST /api/auth/register error:', error);
+    res.status(500).json({ error: 'Unable to create account right now.' });
+  }
+});
+
+app.post('/api/auth/login', async (req: Request, res: Response) => {
+  try {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please enter a valid email and password.' });
+      return;
+    }
+    const record = await getUserByEmailWithSecret(parsed.data.email);
+    if (!record || !record.passwordHash || !verifyPassword(parsed.data.password, record.passwordHash)) {
+      res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
+    const safeUser = {
+      id: record.id,
+      uid: record.uid,
+      email: record.email,
+      displayName: record.displayName,
+      role: record.role === 'admin' ? ('admin' as const) : ('player' as const),
+      createdAt: record.createdAt,
+    };
+    const token = signSessionToken(safeUser);
+    res.json({ user: safeUser, token });
+  } catch (error) {
+    console.error('POST /api/auth/login error:', error);
+    res.status(500).json({ error: 'Unable to sign in right now.' });
+  }
+});
 
 // Current user profile
 app.get('/api/me', requireAuth, async (req: AuthRequest, res: Response) => {
@@ -754,7 +825,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT ?? 3000);
   app.listen(port, '0.0.0.0', () => {
-    console.log(`ApexPitch server running on http://0.0.0.0:${port}`);
+    console.log(`Morden Football server running on http://0.0.0.0:${port}`);
   });
 }
 

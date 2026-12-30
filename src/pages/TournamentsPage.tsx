@@ -36,7 +36,7 @@ export function TournamentsPage({
           <button
             type="button"
             onClick={onOpenAdminTournaments}
-            className="px-4 py-2 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+            className="px-4 py-2 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
           >
             Manage Tournaments
           </button>
@@ -61,7 +61,7 @@ export function TournamentsPage({
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 p-7 sm:p-10">
           <div className="lg:col-span-6 space-y-5">
-            <div className="text-xs text-[#a3ff12] font-medium">
+            <div className="text-xs text-[#ff2a3a] font-medium">
               {seasonName} · Championship Prize
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight max-w-md [text-wrap:balance]">
@@ -72,7 +72,7 @@ export function TournamentsPage({
             </p>
 
             {leader && (
-              <div className="inline-flex items-center gap-4 rounded-2xl bg-[#0e1729]/85 border border-amber-400/25 p-4">
+              <div className="inline-flex items-center gap-4 rounded-2xl bg-[#14141b]/85 border border-amber-400/25 p-4">
                 <PlayerAvatar
                   username={leader.username}
                   teamTag={leader.teamTag}
@@ -115,7 +115,7 @@ export function TournamentsPage({
                   <span
                     className={`font-medium capitalize ${
                       t.status === 'active'
-                        ? 'text-[#a3ff12]'
+                        ? 'text-[#ff2a3a]'
                         : t.status === 'completed'
                           ? 'text-amber-300'
                           : 'text-slate-300'
@@ -125,7 +125,7 @@ export function TournamentsPage({
                   </span>
                 </div>
                 <h3 className="font-display text-xl font-bold text-white">{t.name}</h3>
-                <div className="text-sm text-emerald-400 font-medium">{t.prizePool}</div>
+                <div className="text-sm text-red-400 font-medium">{t.prizePool}</div>
               </div>
 
               <div className="pt-4 border-t border-white/[0.08] space-y-2 text-xs text-slate-400">

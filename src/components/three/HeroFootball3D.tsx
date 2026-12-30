@@ -101,7 +101,7 @@ function createSoccerBallTextures() {
 
       // Subtle lime inner accent chevron around seams
       drawPoly(ctx, cx, cy, row.r * 1.48, 6, Math.PI / 6);
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
       ctx.lineWidth = 3;
       ctx.stroke();
 
@@ -118,12 +118,12 @@ function createSoccerBallTextures() {
       drawPoly(ctx, cx, cy, row.r * 0.72, 5, -Math.PI / 2);
       const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, row.r);
       grad.addColorStop(0, '#121d33');
-      grad.addColorStop(1, '#060b14');
+      grad.addColorStop(1, '#08080b');
       ctx.fillStyle = grad;
       ctx.fill();
 
       // Glowing electric lime precision ring edge on carbon panels
-      ctx.strokeStyle = '#a3ff12';
+      ctx.strokeStyle = '#ff2a3a';
       ctx.lineWidth = 2.8;
       ctx.stroke();
 
@@ -161,8 +161,8 @@ function createShadowTexture() {
   canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(128, 128, 8, 128, 128, 120);
-  grad.addColorStop(0, 'rgba(163, 255, 18, 0.34)');
-  grad.addColorStop(0.42, 'rgba(16, 185, 129, 0.16)');
+  grad.addColorStop(0, 'rgba(255, 42, 58, 0.34)');
+  grad.addColorStop(0.42, 'rgba(220, 38, 38, 0.16)');
   grad.addColorStop(1, 'rgba(5, 8, 15, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
@@ -227,11 +227,11 @@ export function HeroFootball3D({ className = '' }: HeroFootball3DProps) {
     keyLight.castShadow = !isSoftwareGl;
     scene.add(keyLight);
 
-    const rimLime = new THREE.DirectionalLight(0xa3ff12, 1.9);
+    const rimLime = new THREE.DirectionalLight(0xff2a3a, 1.9);
     rimLime.position.set(-4.5, 2.5, -3.5);
     scene.add(rimLime);
 
-    const fillEmerald = new THREE.PointLight(0x10b981, 12, 14);
+    const fillEmerald = new THREE.PointLight(0xdc2626, 12, 14);
     fillEmerald.position.set(2.2, -2.5, 3.2);
     scene.add(fillEmerald);
 
@@ -266,7 +266,7 @@ export function HeroFootball3D({ className = '' }: HeroFootball3DProps) {
     // 2. Subtle precision seam equatorial collar inside geodesic cage
     const seamBandGeo = new THREE.TorusGeometry(1.186, 0.009, 12, 96);
     const seamBandMat = new THREE.MeshStandardMaterial({
-      color: 0xa3ff12,
+      color: 0xff2a3a,
       emissive: 0x6cb800,
       emissiveIntensity: 0.85,
       metalness: 0.65,
@@ -293,8 +293,8 @@ export function HeroFootball3D({ className = '' }: HeroFootball3DProps) {
     // 4. Outer Gimbal Orbital Ring 2 (Electric Lime Accent)
     const limeRingGeo = new THREE.TorusGeometry(1.48, 0.011, 12, 96);
     const limeRingMat = new THREE.MeshStandardMaterial({
-      color: 0xa3ff12,
-      emissive: 0x76c700,
+      color: 0xff2a3a,
+      emissive: 0xb91c1c,
       emissiveIntensity: 1.1,
       metalness: 0.4,
       roughness: 0.2,
@@ -308,7 +308,7 @@ export function HeroFootball3D({ className = '' }: HeroFootball3DProps) {
     const nodeCount = 28;
     const nodeGeo = new THREE.OctahedronGeometry(0.036, 0);
     const nodeMat = new THREE.MeshStandardMaterial({
-      color: 0xa3ff12,
+      color: 0xff2a3a,
       emissive: 0x4ca600,
       emissiveIntensity: 0.9,
       roughness: 0.25,
@@ -481,8 +481,8 @@ export function HeroFootball3D({ className = '' }: HeroFootball3DProps) {
   if (fallback) {
     return (
       <div className={`relative flex items-center justify-center ${className}`}>
-        <div className="w-56 h-56 rounded-full border border-[#a3ff12]/40 bg-gradient-to-br from-[#142038] via-[#09101d] to-[#05080f] shadow-[0_0_80px_-10px_rgba(163,255,18,0.4)] flex items-center justify-center">
-          <div className="w-32 h-32 rounded-full border-2 border-[#a3ff12]/60" />
+        <div className="w-56 h-56 rounded-full border border-[#ff2a3a]/40 bg-gradient-to-br from-[#1d1d26] via-[#0c0c11] to-[#050507] shadow-[0_0_80px_-10px_rgba(255,42,58,0.4)] flex items-center justify-center">
+          <div className="w-32 h-32 rounded-full border-2 border-[#ff2a3a]/60" />
         </div>
       </div>
     );

@@ -70,7 +70,7 @@ export function Trophy3D({ className = '' }: Trophy3DProps) {
     key.position.set(4, 6, 4);
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0xa3ff12, 1.6);
+    const rim = new THREE.DirectionalLight(0xff2a3a, 1.6);
     rim.position.set(-4, 3, -3);
     scene.add(rim);
 
@@ -93,14 +93,14 @@ export function Trophy3D({ className = '' }: Trophy3DProps) {
     });
 
     const obsidianMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1220,
+      color: 0x0c0c11,
       metalness: 0.35,
       roughness: 0.28,
     });
 
     const limeTrimMat = new THREE.MeshStandardMaterial({
-      color: 0xa3ff12,
-      emissive: 0x5ea600,
+      color: 0xff2a3a,
+      emissive: 0xb91c1c,
       emissiveIntensity: 0.85,
       metalness: 0.5,
       roughness: 0.2,

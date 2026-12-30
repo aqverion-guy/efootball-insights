@@ -348,7 +348,7 @@ export function SettingsAdminPage({
         {userProfile ? (
           <>
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-12 h-12 rounded-xl bg-[#a3ff12]/15 border border-[#a3ff12]/30 flex items-center justify-center font-display text-lg font-bold text-[#a3ff12] shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-[#ff2a3a]/15 border border-[#ff2a3a]/30 flex items-center justify-center font-display text-lg font-bold text-[#ff2a3a] shrink-0">
                 {(userProfile.displayName || userProfile.email).slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -358,7 +358,7 @@ export function SettingsAdminPage({
                 <div className="text-xs text-slate-400 flex items-center gap-2">
                   <span className="truncate">{userProfile.email}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[#a3ff12] font-medium capitalize">
+                  <span className="text-[#ff2a3a] font-medium capitalize">
                     {userProfile.role === 'admin' ? 'Administrator' : 'Member'}
                   </span>
                 </div>
@@ -376,18 +376,18 @@ export function SettingsAdminPage({
         ) : (
           <>
             <div className="space-y-1">
-              <div className="font-display text-lg font-bold text-white">Sign in to Manage Your League</div>
+              <div className="font-display text-lg font-bold text-white">Sign in to Morden Football</div>
               <p className="text-sm text-slate-400">
-                Sign in with your Google account to submit matches or unlock full administrator controls.
+                Sign in or create an account to submit matches. Only the authorized league owner can access the Admin Panel.
               </p>
             </div>
             <button
               type="button"
               onClick={onSignIn}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold cursor-pointer whitespace-nowrap self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold cursor-pointer whitespace-nowrap self-start sm:self-auto"
             >
               <LogIn className="w-4 h-4" />
-              Sign In with Google
+              Sign In / Create Account
             </button>
           </>
         )}
@@ -397,7 +397,7 @@ export function SettingsAdminPage({
         <div
           className={`rounded-xl px-4 py-3 text-sm border ${
             notice.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              ? 'bg-red-500/10 border-red-500/30 text-red-300'
               : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
           }`}
         >
@@ -408,7 +408,7 @@ export function SettingsAdminPage({
       {/* Admin Workspace */}
       {isAdmin ? (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0e1729] border border-white/10 w-fit">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#14141b] border border-white/10 w-fit">
             {[
               { key: 'approvals' as const, label: `Approvals (${pendingMatches.length})` },
               { key: 'players' as const, label: 'Players' },
@@ -421,7 +421,7 @@ export function SettingsAdminPage({
                 type="button"
                 onClick={() => setAdminTab(t.key)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  adminTab === t.key ? 'bg-[#a3ff12] text-[#05080f]' : 'text-slate-400 hover:text-white'
+                  adminTab === t.key ? 'bg-[#ff2a3a] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {t.label}
@@ -448,7 +448,7 @@ export function SettingsAdminPage({
                         <div className="space-y-1">
                           <div className="font-display text-base font-bold text-white">
                             {m.player1Username}{' '}
-                            <span className="text-[#a3ff12] font-mono mx-1">
+                            <span className="text-[#ff2a3a] font-mono mx-1">
                               {m.player1Score} – {m.player2Score}
                             </span>{' '}
                             {m.player2Username}
@@ -515,7 +515,7 @@ export function SettingsAdminPage({
                         <tr key={m.id} className="hover:bg-white/[0.02]">
                           <td className="py-3 pl-6 pr-3 font-medium text-white whitespace-nowrap">
                             {m.player1Username}{' '}
-                            <span className="font-mono text-[#a3ff12] mx-1">
+                            <span className="font-mono text-[#ff2a3a] mx-1">
                               {m.player1Score}–{m.player2Score}
                             </span>{' '}
                             {m.player2Username}
@@ -583,14 +583,14 @@ export function SettingsAdminPage({
                     placeholder="Player Username (e.g. AceRico)"
                     value={playerForm.username}
                     onChange={(e) => setPlayerForm({ ...playerForm, username: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white placeholder:text-slate-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white placeholder:text-slate-500"
                   />
                   <input
                     type="text"
                     placeholder="Full Name"
                     value={playerForm.fullName}
                     onChange={(e) => setPlayerForm({ ...playerForm, fullName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white placeholder:text-slate-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white placeholder:text-slate-500"
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <input
@@ -599,14 +599,14 @@ export function SettingsAdminPage({
                       maxLength={5}
                       value={playerForm.teamTag}
                       onChange={(e) => setPlayerForm({ ...playerForm, teamTag: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                     />
                     <input
                       type="text"
                       placeholder="Country"
                       value={playerForm.country}
                       onChange={(e) => setPlayerForm({ ...playerForm, country: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                     />
                   </div>
                   <input
@@ -614,12 +614,12 @@ export function SettingsAdminPage({
                     placeholder="Preferred Club"
                     value={playerForm.preferredClub}
                     onChange={(e) => setPlayerForm({ ...playerForm, preferredClub: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   />
                   <select
                     value={playerForm.avatarUrl}
                     onChange={(e) => setPlayerForm({ ...playerForm, avatarUrl: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   >
                     {AVATAR_PRESETS.map((a) => (
                       <option key={a.label} value={a.value}>
@@ -632,7 +632,7 @@ export function SettingsAdminPage({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     {editingPlayerId ? 'Save Changes' : 'Add Player'}
@@ -737,7 +737,7 @@ export function SettingsAdminPage({
                   placeholder="Tournament Name"
                   value={tourForm.name}
                   onChange={(e) => setTourForm({ ...tourForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white placeholder:text-slate-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white placeholder:text-slate-500"
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <select
@@ -745,7 +745,7 @@ export function SettingsAdminPage({
                     onChange={(e) =>
                       setTourForm({ ...tourForm, format: e.target.value as typeof tourForm.format })
                     }
-                    className="px-3 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="px-3 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   >
                     <option value="League">League</option>
                     <option value="Knockout">Knockout</option>
@@ -757,7 +757,7 @@ export function SettingsAdminPage({
                     onChange={(e) =>
                       setTourForm({ ...tourForm, status: e.target.value as typeof tourForm.status })
                     }
-                    className="px-3 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="px-3 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   >
                     <option value="upcoming">Upcoming</option>
                     <option value="active">Active</option>
@@ -769,26 +769,26 @@ export function SettingsAdminPage({
                   placeholder="Prize Pool"
                   value={tourForm.prizePool}
                   onChange={(e) => setTourForm({ ...tourForm, prizePool: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <input
                     type="date"
                     value={tourForm.startDate}
                     onChange={(e) => setTourForm({ ...tourForm, startDate: e.target.value })}
-                    className="px-3 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="px-3 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   />
                   <input
                     type="date"
                     value={tourForm.endDate}
                     onChange={(e) => setTourForm({ ...tourForm, endDate: e.target.value })}
-                    className="px-3 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="px-3 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full py-2.5 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold cursor-pointer"
                 >
                   Create Tournament
                 </button>
@@ -812,7 +812,7 @@ export function SettingsAdminPage({
                             e.target.value as 'upcoming' | 'active' | 'completed',
                           )
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-[#05080f] border border-white/10 text-xs text-white"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#050507] border border-white/10 text-xs text-white"
                       >
                         <option value="upcoming">Upcoming</option>
                         <option value="active">Active</option>
@@ -857,20 +857,20 @@ export function SettingsAdminPage({
                   placeholder="Season Name (e.g. Season 5 — Pro Series)"
                   value={seasonForm.name}
                   onChange={(e) => setSeasonForm({ ...seasonForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white placeholder:text-slate-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white placeholder:text-slate-500"
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <input
                     type="date"
                     value={seasonForm.startDate}
                     onChange={(e) => setSeasonForm({ ...seasonForm, startDate: e.target.value })}
-                    className="px-3 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="px-3 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   />
                   <input
                     type="date"
                     value={seasonForm.endDate}
                     onChange={(e) => setSeasonForm({ ...seasonForm, endDate: e.target.value })}
-                    className="px-3 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                    className="px-3 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
                   />
                 </div>
                 <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -878,14 +878,14 @@ export function SettingsAdminPage({
                     type="checkbox"
                     checked={seasonForm.setActive}
                     onChange={(e) => setSeasonForm({ ...seasonForm, setActive: e.target.checked })}
-                    className="accent-[#a3ff12]"
+                    className="accent-[#ff2a3a]"
                   />
                   Make this the active league season immediately
                 </label>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full py-2.5 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold cursor-pointer"
                 >
                   Create Season
                 </button>
@@ -897,7 +897,7 @@ export function SettingsAdminPage({
                     <div>
                       <div className="font-display text-base font-bold text-white flex items-center gap-2">
                         {s.name}
-                        {s.isActive && <span className="text-xs font-sans text-[#a3ff12]">Active</span>}
+                        {s.isActive && <span className="text-xs font-sans text-[#ff2a3a]">Active</span>}
                       </div>
                       <div className="text-xs text-slate-400">
                         {s.startDate} {s.endDate ? `— ${s.endDate}` : ''}
@@ -908,7 +908,7 @@ export function SettingsAdminPage({
                         type="button"
                         disabled={busy}
                         onClick={() => activateSeason(s.id)}
-                        className="px-3.5 py-1.5 rounded-lg border border-white/15 text-xs font-medium text-white hover:border-[#a3ff12]/40 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-lg border border-white/15 text-xs font-medium text-white hover:border-[#ff2a3a]/40 cursor-pointer"
                       >
                         Set Active
                       </button>
@@ -930,7 +930,7 @@ export function SettingsAdminPage({
                   <select
                     value={a.role}
                     onChange={(e) => toggleRole(a.id, e.target.value as 'admin' | 'player')}
-                    className="px-3 py-1.5 rounded-lg bg-[#05080f] border border-white/10 text-xs text-white"
+                    className="px-3 py-1.5 rounded-lg bg-[#050507] border border-white/10 text-xs text-white"
                   >
                     <option value="player">Player</option>
                     <option value="admin">Admin</option>
@@ -941,10 +941,17 @@ export function SettingsAdminPage({
           )}
         </div>
       ) : (
-        <div className="glass-panel rounded-2xl p-8 flex items-center gap-4 text-slate-300">
-          <ShieldCheck className="w-8 h-8 text-emerald-400 shrink-0" />
-          <div className="text-sm leading-relaxed">
-            Administrator actions (approving matches, editing scores, managing roster players, tournaments, and seasons) require an administrator account.
+        <div className="glass-panel rounded-2xl p-8 flex items-start sm:items-center gap-4 text-slate-300 border-white/10">
+          <ShieldCheck className="w-8 h-8 text-amber-400 shrink-0" />
+          <div className="space-y-1">
+            <div className="font-display text-base font-bold text-white">
+              Admin Panel Restricted
+            </div>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              {userProfile
+                ? 'Your account has standard player access. Only the league administrator can approve matches or manage players, tournaments, seasons, and accounts.'
+                : 'Sign in with the league administrator account to unlock match approvals, roster management, tournaments, and season controls.'}
+            </p>
           </div>
         </div>
       )}
@@ -972,7 +979,7 @@ export function SettingsAdminPage({
                   max={99}
                   value={matchEditScore1}
                   onChange={(e) => setMatchEditScore1(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-lg font-mono font-bold text-[#a3ff12] text-center"
+                  className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-lg font-mono font-bold text-[#ff2a3a] text-center"
                 />
               </div>
               <div className="space-y-1">
@@ -983,7 +990,7 @@ export function SettingsAdminPage({
                   max={99}
                   value={matchEditScore2}
                   onChange={(e) => setMatchEditScore2(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-lg font-mono font-bold text-[#a3ff12] text-center"
+                  className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-lg font-mono font-bold text-[#ff2a3a] text-center"
                 />
               </div>
             </div>
@@ -992,12 +999,12 @@ export function SettingsAdminPage({
                 type="date"
                 value={matchEditDate}
                 onChange={(e) => setMatchEditDate(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                className="px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
               />
               <select
                 value={matchEditStatus}
                 onChange={(e) => setMatchEditStatus(e.target.value as typeof matchEditStatus)}
-                className="px-3 py-2 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white"
+                className="px-3 py-2 rounded-xl bg-[#050507] border border-white/10 text-sm text-white"
               >
                 <option value="approved">Approved</option>
                 <option value="pending">Pending</option>
@@ -1015,7 +1022,7 @@ export function SettingsAdminPage({
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 rounded-xl bg-[#a3ff12] text-[#05080f] text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#ff2a3a] text-white text-sm font-semibold cursor-pointer"
               >
                 Save Match
               </button>

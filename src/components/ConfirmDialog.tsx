@@ -50,7 +50,7 @@ export function ConfirmDialog({
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                     destructive
                       ? 'bg-red-500/15 text-red-400 border border-red-500/25'
-                      : 'bg-[#a3ff12]/12 text-[#a3ff12] border border-[#a3ff12]/25'
+                      : 'bg-[#ff2a3a]/12 text-[#ff2a3a] border border-[#ff2a3a]/25'
                   }`}
                 >
                   <AlertTriangle className="w-5 h-5" />
@@ -86,7 +86,7 @@ export function ConfirmDialog({
                 className={`px-4 py-2 text-sm font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap ${
                   destructive
                     ? 'bg-red-600 hover:bg-red-500 text-white'
-                    : 'bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f]'
+                    : 'bg-[#ff2a3a] hover:bg-[#ff4757] text-white'
                 }`}
               >
                 {loading ? 'Processing...' : confirmLabel}

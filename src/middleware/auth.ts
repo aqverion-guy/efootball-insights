@@ -1,11 +1,25 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '../lib/firebase-admin.ts';
-import { getOrCreateUser, type DbUser } from '../db/users.ts';
+import { verifySessionToken } from '../lib/sessionAuth.ts';
+import { getOrCreateUser, getUserById, type DbUser } from '../db/users.ts';
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
   dbUser?: DbUser;
+}
+
+async function resolveBearerUser(token: string): Promise<DbUser | null> {
+  // 1. Check backend HMAC-signed session token first
+  const session = verifySessionToken(token);
+  if (session) {
+    return getUserById(session.sub);
+  }
+  // 2. Fallback to Firebase ID token verification (Google Sign-In)
+  const decoded = await adminAuth.verifyIdToken(token);
+  return getOrCreateUser(
+    decoded.uid,
+    decoded.email ?? '',
+    decoded.name ?? undefined,
+  );
 }
 
 export const requireAuth = async (
@@ -26,13 +40,12 @@ export const requireAuth = async (
   }
 
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    req.user = decoded;
-    req.dbUser = await getOrCreateUser(
-      decoded.uid,
-      decoded.email ?? '',
-      decoded.name ?? undefined,
-    );
+    const dbUser = await resolveBearerUser(token);
+    if (!dbUser) {
+      res.status(401).json({ error: 'Invalid or expired authentication session.' });
+      return;
+    }
+    req.dbUser = dbUser;
     next();
   } catch (error) {
     console.error('Auth verification error:', error);
@@ -50,13 +63,8 @@ export const optionalAuth = async (
     const token = authHeader.slice('Bearer '.length).trim();
     if (token) {
       try {
-        const decoded = await adminAuth.verifyIdToken(token);
-        req.user = decoded;
-        req.dbUser = await getOrCreateUser(
-          decoded.uid,
-          decoded.email ?? '',
-          decoded.name ?? undefined,
-        );
+        const dbUser = await resolveBearerUser(token);
+        if (dbUser) req.dbUser = dbUser;
       } catch {
         // Proceed unauthenticated for public GET routes
       }

@@ -32,13 +32,13 @@ function createPitchTexture() {
   const stripeCount = 12;
   const sw = w / stripeCount;
   for (let i = 0; i < stripeCount; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#0d3d29' : '#104932';
+    ctx.fillStyle = i % 2 === 0 ? '#18181f' : '#121218';
     ctx.fillRect(i * sw, 0, sw + 1, h);
   }
 
   // Subtle vignette along edges
   const grad = ctx.createRadialGradient(w / 2, h / 2, 120, w / 2, h / 2, w * 0.65);
-  grad.addColorStop(0, 'rgba(163, 255, 18, 0.08)');
+  grad.addColorStop(0, 'rgba(255, 42, 58, 0.08)');
   grad.addColorStop(1, 'rgba(5, 8, 15, 0.45)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
@@ -61,7 +61,7 @@ function createPitchTexture() {
   ctx.beginPath();
   ctx.arc(w / 2, h / 2, 74, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = '#a3ff12';
+  ctx.fillStyle = '#ff2a3a';
   ctx.beginPath();
   ctx.arc(w / 2, h / 2, 7, 0, Math.PI * 2);
   ctx.fill();
@@ -134,14 +134,14 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
     camera.position.set(0, 4.4, 7.6);
     camera.lookAt(0, 0.1, 0);
 
-    const hemi = new THREE.HemisphereLight(0x8cb8ff, 0x051811, 0.85);
+    const hemi = new THREE.HemisphereLight(0xffb4b4, 0x0c0c10, 0.85);
     scene.add(hemi);
 
     const key = new THREE.DirectionalLight(0xfff4d6, 2.2);
     key.position.set(6, 9, 5);
     scene.add(key);
 
-    const limeRim = new THREE.DirectionalLight(0xa3ff12, 1.5);
+    const limeRim = new THREE.DirectionalLight(0xff2a3a, 1.5);
     limeRim.position.set(-6, 4, -5);
     scene.add(limeRim);
 
@@ -154,7 +154,7 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
 
     const baseGeo = new THREE.BoxGeometry(6.6, 0.28, 4.4);
     const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x09111e,
+      color: 0x0d0d12,
       metalness: 0.45,
       roughness: 0.42,
     });
@@ -177,13 +177,13 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
 
     // 2. Stepped Stadium Bowl Stands
     const standMat = new THREE.MeshStandardMaterial({
-      color: 0x101c33,
+      color: 0x16161d,
       metalness: 0.52,
       roughness: 0.4,
     });
     const limeLedMat = new THREE.MeshStandardMaterial({
-      color: 0xa3ff12,
-      emissive: 0x67b300,
+      color: 0xff2a3a,
+      emissive: 0xb91c1c,
       emissiveIntensity: 1.0,
       metalness: 0.3,
       roughness: 0.2,
@@ -238,7 +238,7 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
     // 3. Four corner floodlight pylons
     const pylonGeo = new THREE.CylinderGeometry(0.04, 0.065, 2.05, 8);
     const headGeo = new THREE.BoxGeometry(0.46, 0.16, 0.12);
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xeaffc2 });
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe4e6 });
     const corners: Array<[number, number]> = [
       [-3.1, -2.0],
       [3.1, -2.0],
@@ -288,7 +288,7 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
     ]);
     const arcGeo = new THREE.TubeGeometry(arcCurve, 44, 0.022, 8, false);
     const arcMat = new THREE.MeshBasicMaterial({
-      color: 0xa3ff12,
+      color: 0xff2a3a,
       transparent: true,
       opacity: 0.72,
     });
@@ -298,7 +298,7 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
     const ballGeo = new THREE.SphereGeometry(0.095, 20, 20);
     const ballMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      emissive: 0x76c700,
+      emissive: 0xdc2626,
       emissiveIntensity: 0.65,
       roughness: 0.25,
       metalness: 0.2,
@@ -416,7 +416,7 @@ export function StadiumField3D({ className = '' }: StadiumField3DProps) {
   if (fallback) {
     return (
       <div className={`flex items-center justify-center ${className}`}>
-        <div className="w-64 h-40 rounded-xl border border-[#a3ff12]/30 bg-emerald-950/60" />
+        <div className="w-64 h-40 rounded-xl border border-[#ff2a3a]/30 bg-red-950/40" />
       </div>
     );
   }

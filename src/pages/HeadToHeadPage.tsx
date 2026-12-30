@@ -109,7 +109,7 @@ export function HeadToHeadPage({
           <select
             value={playerAId}
             onChange={(e) => setPlayerAId(Number(e.target.value))}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
           >
             {players.map((p) => (
               <option key={p.id} value={p.id} disabled={p.id === playerBId}>
@@ -123,7 +123,7 @@ export function HeadToHeadPage({
           type="button"
           onClick={swap}
           title="Swap players"
-          className="mt-4 sm:mt-5 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[#a3ff12] transition-colors cursor-pointer shrink-0"
+          className="mt-4 sm:mt-5 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[#ff2a3a] transition-colors cursor-pointer shrink-0"
         >
           <ArrowLeftRight className="w-4 h-4" />
         </button>
@@ -133,7 +133,7 @@ export function HeadToHeadPage({
           <select
             value={playerBId}
             onChange={(e) => setPlayerBId(Number(e.target.value))}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#05080f] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a3ff12]/50"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff2a3a]/50"
           >
             {players.map((p) => (
               <option key={p.id} value={p.id} disabled={p.id === playerAId}>
@@ -171,7 +171,7 @@ export function HeadToHeadPage({
                   {data.playerA.username}
                 </div>
                 <div className="text-xs text-slate-400">{data.playerA.preferredClub}</div>
-                <div className="font-display text-4xl font-bold text-[#a3ff12] tabular-nums mt-1">
+                <div className="font-display text-4xl font-bold text-[#ff2a3a] tabular-nums mt-1">
                   {data.playerAWins}
                 </div>
                 <div className="text-xs text-slate-400">Wins</div>
@@ -190,7 +190,7 @@ export function HeadToHeadPage({
                     <div className="text-[11px] text-slate-400">Draws</div>
                   </div>
                   <div>
-                    <div className="font-mono text-base font-bold text-emerald-400 tabular-nums">
+                    <div className="font-mono text-base font-bold text-red-400 tabular-nums">
                       {data.avgGoals}
                     </div>
                     <div className="text-[11px] text-slate-400">Avg Goals</div>
@@ -213,7 +213,7 @@ export function HeadToHeadPage({
                   {data.playerB.username}
                 </div>
                 <div className="text-xs text-slate-400">{data.playerB.preferredClub}</div>
-                <div className="font-display text-4xl font-bold text-emerald-400 tabular-nums mt-1">
+                <div className="font-display text-4xl font-bold text-red-400 tabular-nums mt-1">
                   {data.playerBWins}
                 </div>
                 <div className="text-xs text-slate-400">Wins</div>
@@ -235,15 +235,15 @@ export function HeadToHeadPage({
                     <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#09101d',
+                        backgroundColor: '#0c0c11',
                         borderColor: 'rgba(255,255,255,0.12)',
                         borderRadius: '12px',
                         color: '#f8fafc',
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey={data.playerA.username} fill="#a3ff12" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey={data.playerB.username} fill="#10b981" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey={data.playerA.username} fill="#ff2a3a" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey={data.playerB.username} fill="#dc2626" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -267,7 +267,7 @@ export function HeadToHeadPage({
                         </div>
                         <div className="text-[11px] text-slate-400">{m.matchDate}</div>
                       </div>
-                      <div className="px-3 py-1 rounded-lg bg-[#05080f] border border-white/10 font-mono text-sm font-bold text-[#a3ff12] tabular-nums shrink-0">
+                      <div className="px-3 py-1 rounded-lg bg-[#050507] border border-white/10 font-mono text-sm font-bold text-[#ff2a3a] tabular-nums shrink-0">
                         {m.player1Score} – {m.player2Score}
                       </div>
                     </div>

@@ -16,7 +16,7 @@ class ErrorBoundary extends Component<{children: ReactNode}, ErrorBoundaryState>
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('ApexPitch ErrorBoundary:', error, info);
+    console.error('Morden Football ErrorBoundary:', error, info);
   }
 
   render() {
@@ -30,14 +30,14 @@ class ErrorBoundary extends Component<{children: ReactNode}, ErrorBoundaryState>
             alignItems: 'center',
             justifyContent: 'center',
             padding: '24px',
-            background: '#05080f',
+            background: '#050507',
             color: '#f1f5f9',
             fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
             textAlign: 'center',
           }}
         >
-          <h1 style={{fontSize: '20px', fontWeight: 700, marginBottom: '8px', color: '#a3ff12'}}>
-            ApexPitch failed to load
+          <h1 style={{fontSize: '20px', fontWeight: 700, marginBottom: '8px', color: '#ff2a3a'}}>
+            Morden Football failed to load
           </h1>
           <p style={{fontSize: '14px', color: '#94a3b8', maxWidth: '420px', marginBottom: '20px'}}>
             {this.state.message}
@@ -48,9 +48,9 @@ class ErrorBoundary extends Component<{children: ReactNode}, ErrorBoundaryState>
             style={{
               padding: '10px 20px',
               borderRadius: '10px',
-              border: '1px solid rgba(163,255,18,0.4)',
-              background: 'rgba(163,255,18,0.12)',
-              color: '#a3ff12',
+              border: '1px solid rgba(255, 42, 58,0.4)',
+              background: 'rgba(255, 42, 58,0.12)',
+              color: '#ff2a3a',
               fontWeight: 600,
               cursor: 'pointer',
             }}

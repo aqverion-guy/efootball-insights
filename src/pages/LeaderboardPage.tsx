@@ -31,10 +31,10 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
             const Icon = idx === 0 ? Trophy : idx === 1 ? Medal : Award;
             const accent =
               idx === 0
-                ? 'border-amber-400/40 bg-gradient-to-b from-amber-500/10 to-[#0e1729]/90'
+                ? 'border-amber-400/40 bg-gradient-to-b from-amber-500/10 to-[#14141b]/90'
                 : idx === 1
-                  ? 'border-slate-300/30 bg-gradient-to-b from-slate-300/10 to-[#0e1729]/90'
-                  : 'border-amber-700/35 bg-gradient-to-b from-amber-700/10 to-[#0e1729]/90';
+                  ? 'border-slate-300/30 bg-gradient-to-b from-slate-300/10 to-[#14141b]/90'
+                  : 'border-amber-700/35 bg-gradient-to-b from-amber-700/10 to-[#14141b]/90';
             const iconColor =
               idx === 0 ? 'text-amber-300' : idx === 1 ? 'text-slate-200' : 'text-amber-500';
             return (
@@ -69,7 +69,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
 
                 <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/[0.08] text-center">
                   <div>
-                    <div className="font-display text-2xl font-bold text-[#a3ff12] tabular-nums">
+                    <div className="font-display text-2xl font-bold text-[#ff2a3a] tabular-nums">
                       {p.points}
                     </div>
                     <div className="text-[11px] text-slate-400">Points</div>
@@ -81,7 +81,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
                     <div className="text-[11px] text-slate-400">GD</div>
                   </div>
                   <div>
-                    <div className="font-mono text-lg font-semibold text-emerald-400 tabular-nums">
+                    <div className="font-mono text-lg font-semibold text-red-400 tabular-nums">
                       {p.winPercentage}%
                     </div>
                     <div className="text-[11px] text-slate-400">Win %</div>
@@ -127,7 +127,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
                       p.rank === 1
                         ? 'bg-amber-400/[0.04]'
                         : p.rank <= 3
-                          ? 'bg-[#a3ff12]/[0.025]'
+                          ? 'bg-[#ff2a3a]/[0.025]'
                           : ''
                     }`}
                   >
@@ -164,7 +164,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
                       </div>
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-300">{p.played}</td>
-                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-emerald-400">{p.wins}</td>
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-red-400">{p.wins}</td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-300">{p.draws}</td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-rose-400">{p.losses}</td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-white">{p.goalsFor}</td>
@@ -172,7 +172,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
                     <td
                       className={`py-3.5 px-3 text-right font-mono tabular-nums font-medium ${
                         p.goalDifference > 0
-                          ? 'text-emerald-400'
+                          ? 'text-red-400'
                           : p.goalDifference < 0
                             ? 'text-rose-400'
                             : 'text-slate-400'
@@ -188,7 +188,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
                           <span
                             key={i}
                             className={`ml-1 font-semibold ${
-                              f === 'W' ? 'text-emerald-400' : f === 'D' ? 'text-slate-300' : 'text-rose-400'
+                              f === 'W' ? 'text-red-400' : f === 'D' ? 'text-slate-300' : 'text-rose-400'
                             }`}
                           >
                             {f}
@@ -196,7 +196,7 @@ export function LeaderboardPage({ standings, seasonName }: LeaderboardPageProps)
                         ))
                       )}
                     </td>
-                    <td className="py-3.5 pl-3 pr-6 text-right font-mono tabular-nums font-bold text-base text-[#a3ff12]">
+                    <td className="py-3.5 pl-3 pr-6 text-right font-mono tabular-nums font-bold text-base text-[#ff2a3a]">
                       {p.points}
                     </td>
                   </tr>

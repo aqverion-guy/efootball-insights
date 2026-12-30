@@ -17,8 +17,8 @@ const sizeMap = {
 };
 
 const gradients = [
-  'from-[#132a1e] via-[#0e1729] to-[#08101c]',
-  'from-[#10253f] via-[#0e1729] to-[#091522]',
+  'from-[#132a1e] via-[#14141b] to-[#08101c]',
+  'from-[#10253f] via-[#14141b] to-[#091522]',
   'from-[#1e2612] via-[#0f172a] to-[#070b14]',
   'from-[#132336] via-[#0b1525] to-[#0a1d19]',
 ];
@@ -57,14 +57,14 @@ export function PlayerAvatar({
         referrerPolicy="no-referrer"
         decoding="async"
         onError={() => setImgError(true)}
-        className={`${sizeMap[size]} rounded-xl object-cover shrink-0 bg-[#0e1729] ${ringClass}`}
+        className={`${sizeMap[size]} rounded-xl object-cover shrink-0 bg-[#14141b] ${ringClass}`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeMap[size]} rounded-xl shrink-0 bg-gradient-to-br ${grad} ${ringClass} flex items-center justify-center font-display font-bold tracking-wider text-[#a3ff12] select-none`}
+      className={`${sizeMap[size]} rounded-xl shrink-0 bg-gradient-to-br ${grad} ${ringClass} flex items-center justify-center font-display font-bold tracking-wider text-[#ff2a3a] select-none`}
       aria-label={`${username} crest`}
     >
       {getInitials(username, teamTag)}

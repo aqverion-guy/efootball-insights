@@ -53,7 +53,7 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div className="glass-panel rounded-2xl p-5">
           <div className="text-xs text-slate-400">Goals per Match</div>
-          <div className="font-display text-3xl font-bold text-[#a3ff12] tabular-nums mt-2">
+          <div className="font-display text-3xl font-bold text-[#ff2a3a] tabular-nums mt-2">
             {totals.avgGoalsPerMatch.toFixed(2)}
           </div>
           <div className="text-xs text-slate-400 mt-1">
@@ -66,7 +66,7 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
           <div className="font-display text-2xl font-bold text-white truncate mt-2">
             {highestScoring ? highestScoring.username : '—'}
           </div>
-          <div className="text-xs text-emerald-400 mt-1 tabular-nums">
+          <div className="text-xs text-red-400 mt-1 tabular-nums">
             {highestScoring ? `${highestScoring.goalsFor} goals (${highestScoring.goalsPerMatch} / match)` : 'No data yet'}
           </div>
         </div>
@@ -76,7 +76,7 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
           <div className="font-display text-2xl font-bold text-white truncate mt-2">
             {bestDefense ? bestDefense.username : '—'}
           </div>
-          <div className="text-xs text-emerald-400 mt-1 tabular-nums">
+          <div className="text-xs text-red-400 mt-1 tabular-nums">
             {bestDefense
               ? `${(bestDefense.goalsAgainst / Math.max(1, bestDefense.played)).toFixed(2)} conceded / match`
               : 'No data yet'}
@@ -94,8 +94,8 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
             <AreaChart data={goalsByMatchday}>
               <defs>
                 <linearGradient id="goalsGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#a3ff12" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#a3ff12" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#ff2a3a" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#ff2a3a" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
@@ -103,7 +103,7 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
               <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#09101d',
+                  backgroundColor: '#0c0c11',
                   borderColor: 'rgba(255,255,255,0.12)',
                   borderRadius: '12px',
                   color: '#f8fafc',
@@ -112,7 +112,7 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
               <Area
                 type="monotone"
                 dataKey="goals"
-                stroke="#a3ff12"
+                stroke="#ff2a3a"
                 strokeWidth={2.5}
                 fillOpacity={1}
                 fill="url(#goalsGrad)"
@@ -136,14 +136,14 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
                 <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#09101d',
+                    backgroundColor: '#0c0c11',
                     borderColor: 'rgba(255,255,255,0.12)',
                     borderRadius: '12px',
                     color: '#f8fafc',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="Goals For" fill="#a3ff12" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="Goals For" fill="#ff2a3a" radius={[5, 5, 0, 0]} />
                 <Bar dataKey="Goals Against" fill="#334155" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -163,13 +163,13 @@ export function StatisticsPage({ summary }: StatisticsPageProps) {
                 <YAxis type="category" dataKey="name" stroke="#e2e8f0" fontSize={12} width={88} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#09101d',
+                    backgroundColor: '#0c0c11',
                     borderColor: 'rgba(255,255,255,0.12)',
                     borderRadius: '12px',
                     color: '#f8fafc',
                   }}
                 />
-                <Bar dataKey="Win %" fill="#10b981" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="Win %" fill="#dc2626" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

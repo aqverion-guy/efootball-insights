@@ -7,7 +7,6 @@ export type PageKey =
   | 'h2h'
   | 'statistics'
   | 'tournaments'
-  | 'legends'
   | 'settings';
 
 export type MatchStatus = 'pending' | 'approved' | 'rejected';

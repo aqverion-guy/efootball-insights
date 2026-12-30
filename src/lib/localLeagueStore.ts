@@ -1,4 +1,4 @@
-import { LEAGUE_IMAGES, resolveLeagueImage } from '../assets/images/index.ts';
+import { resolveLeagueImage } from '../assets/images/index.ts';
 import type {
   AuthProfile,
   GoalDTO,
@@ -12,7 +12,8 @@ import type {
   TournamentDTO,
 } from '../types/league.ts';
 
-const STORAGE_KEY = 'apexpitch_standalone_db_v1';
+const STORAGE_KEY = 'morden_football_db_v2';
+const OWNER_ADMIN_EMAIL = 'www.aqverion@gmail.com';
 
 interface StoredPlayer {
   id: number;
@@ -68,6 +69,7 @@ interface StoredUser {
   uid: string;
   email: string;
   displayName: string | null;
+  passwordHash: string;
   role: 'admin' | 'player';
   createdAt: string;
 }
@@ -89,307 +91,75 @@ interface LocalDB {
   users: StoredUser[];
 }
 
-export const LOCAL_ADMIN_PROFILE: AuthProfile = {
-  id: 1,
-  uid: 'local-admin',
-  email: 'admin@apexpitch.local',
-  displayName: 'League Admin',
-  role: 'admin',
-};
-
+// Active standalone session kept strictly in memory (cleared on reload/sign out)
+let activeLocalUser: AuthProfile | null = null;
 let forcedStandalone = false;
 
 export function isStandaloneMode(): boolean {
   if (forcedStandalone) return true;
   if (import.meta.env.VITE_STANDALONE === 'true') return true;
   if (typeof window === 'undefined') return false;
-  const host = window.location.hostname.toLowerCase();
-  if (host.endsWith('.github.io')) return true;
-  return false;
+  return window.location.hostname.toLowerCase().endsWith('.github.io');
 }
 
 export function enableStandaloneFallback(): void {
   forcedStandalone = true;
 }
 
-function createSeedDB(): LocalDB {
-  const seasons: SeasonDTO[] = [
-    {
-      id: 1,
-      name: 'Season 4 — Apex Premier',
-      isActive: true,
-      startDate: '2026-10-01',
-      endDate: '2027-01-31',
-    },
-  ];
+export function setStandaloneSession(user: AuthProfile | null): void {
+  activeLocalUser = user;
+}
 
-  const players: StoredPlayer[] = [
-    {
-      id: 1,
-      playerCode: 'EF-1001',
-      username: 'KairoVex',
-      fullName: 'Daniel Mercer',
-      teamTag: 'VNM',
-      avatarUrl: LEAGUE_IMAGES.avatarStriker,
-      preferredClub: 'FC Barcelona',
-      country: 'Spain',
-    },
-    {
-      id: 2,
-      playerCode: 'EF-1002',
-      username: 'NovaLin',
-      fullName: 'Linnea Sato',
-      teamTag: 'VLC',
-      avatarUrl: LEAGUE_IMAGES.avatarPlaymaker,
-      preferredClub: 'Manchester City',
-      country: 'Japan',
-    },
-    {
-      id: 3,
-      playerCode: 'EF-1003',
-      username: 'KenjiArc',
-      fullName: 'Kenji Takahashi',
-      teamTag: 'KRY',
-      avatarUrl: LEAGUE_IMAGES.avatarCaptain,
-      preferredClub: 'Bayern Munich',
-      country: 'Japan',
-    },
-    {
-      id: 4,
-      playerCode: 'EF-1004',
-      username: 'Cipher23',
-      fullName: 'Marcus Sterling',
-      teamTag: 'NVA',
-      avatarUrl: LEAGUE_IMAGES.avatarTactician,
-      preferredClub: 'Arsenal FC',
-      country: 'England',
-    },
-    {
-      id: 5,
-      playerCode: 'EF-1005',
-      username: 'RafaPulse',
-      fullName: 'Rafael Costa',
-      teamTag: 'PLS',
-      avatarUrl: null,
-      preferredClub: 'Real Madrid',
-      country: 'Portugal',
-    },
-    {
-      id: 6,
-      playerCode: 'EF-1006',
-      username: 'ZaneOrbit',
-      fullName: 'Zane Al-Mansoor',
-      teamTag: 'ORB',
-      avatarUrl: null,
-      preferredClub: 'Inter Milan',
-      country: 'UAE',
-    },
-    {
-      id: 7,
-      playerCode: 'EF-1007',
-      username: 'VexTomas',
-      fullName: 'Tomas Novak',
-      teamTag: 'APX',
-      avatarUrl: null,
-      preferredClub: 'AC Milan',
-      country: 'Czechia',
-    },
-    {
-      id: 8,
-      playerCode: 'EF-1008',
-      username: 'KodaNine',
-      fullName: 'Lucas Meyer',
-      teamTag: 'KDA',
-      avatarUrl: null,
-      preferredClub: 'Liverpool FC',
-      country: 'Germany',
-    },
-  ];
+export function getStandaloneSession(): AuthProfile | null {
+  return activeLocalUser;
+}
 
-  const tournaments: StoredTournament[] = [
-    {
-      id: 1,
-      seasonId: 1,
-      name: 'Apex Premier League',
-      format: 'League',
-      status: 'active',
-      prizePool: '$5,000 + Apex Crown',
-      startDate: '2026-10-01',
-      endDate: '2027-01-31',
-      winnerPlayerId: null,
-    },
-    {
-      id: 2,
-      seasonId: 1,
-      name: 'Champions Knockout Cup',
-      format: 'Knockout',
-      status: 'upcoming',
-      prizePool: '$2,500 + Cup Trophy',
-      startDate: '2027-02-05',
-      endDate: '2027-02-28',
-      winnerPlayerId: null,
-    },
-    {
-      id: 3,
-      seasonId: 1,
-      name: 'Pre-Season Super Cup',
-      format: 'Super Cup',
-      status: 'completed',
-      prizePool: '$1,000 Trophy',
-      startDate: '2026-09-12',
-      endDate: '2026-09-25',
-      winnerPlayerId: 1,
-    },
-  ];
+async function hashLocalPassword(password: string, saltHex?: string): Promise<string> {
+  const saltBytes = saltHex
+    ? new Uint8Array(saltHex.match(/.{2}/g)!.map((b) => parseInt(b, 16)))
+    : crypto.getRandomValues(new Uint8Array(16));
+  const salt = Array.from(saltBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const data = new TextEncoder().encode(`${salt}:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  const hashHex = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `${salt}:${hashHex}`;
+}
 
-  let goalId = 1;
-  const matches: StoredMatch[] = [];
-  const goals: StoredGoal[] = [];
+async function verifyLocalPassword(password: string, stored: string): Promise<boolean> {
+  const [salt] = stored.split(':');
+  if (!salt) return false;
+  const candidate = await hashLocalPassword(password, salt);
+  return candidate === stored;
+}
 
-  const addMatch = (
-    id: number,
-    p1: number,
-    p2: number,
-    s1: number,
-    s2: number,
-    matchDate: string,
-    status: MatchStatus,
-    tournamentId: number,
-    goalList: Array<{ side: 'p1' | 'p2'; scorer: string; assist: string | null; min: number }>,
-    ocrConfidence: string | null = 'high',
-    notes: string | null = null,
-  ) => {
-    matches.push({
-      id,
-      seasonId: 1,
-      tournamentId,
-      player1Id: p1,
-      player2Id: p2,
-      player1Score: s1,
-      player2Score: s2,
-      matchDate,
-      status,
-      screenshotData: null,
-      notes,
-      ocrConfidence,
-      createdAt: `${matchDate}T20:00:00.000Z`,
-    });
-    for (const g of goalList) {
-      const pid = g.side === 'p1' ? p1 : p2;
-      goals.push({
-        id: goalId++,
-        matchId: id,
-        playerId: pid,
-        scorerName: g.scorer,
-        assistPlayerId: g.assist ? pid : null,
-        assistName: g.assist,
-        minute: g.min,
-      });
-    }
-  };
-
-  addMatch(1, 1, 2, 3, 2, '2026-12-26', 'approved', 1, [
-    { side: 'p1', scorer: 'R. Lewandowski', assist: 'L. Yamal', min: 14 },
-    { side: 'p2', scorer: 'E. Haaland', assist: 'K. De Bruyne', min: 27 },
-    { side: 'p1', scorer: 'L. Yamal', assist: 'Pedri', min: 43 },
-    { side: 'p2', scorer: 'P. Foden', assist: 'K. De Bruyne', min: 66 },
-    { side: 'p1', scorer: 'Raphinha', assist: 'R. Lewandowski', min: 84 },
-  ]);
-  addMatch(2, 3, 4, 2, 2, '2026-12-24', 'approved', 1, [
-    { side: 'p1', scorer: 'H. Kane', assist: 'J. Musiala', min: 18 },
-    { side: 'p2', scorer: 'B. Saka', assist: 'M. Ødegaard', min: 39 },
-    { side: 'p1', scorer: 'J. Musiala', assist: 'H. Kane', min: 61 },
-    { side: 'p2', scorer: 'K. Havertz', assist: 'B. Saka', min: 88 },
-  ]);
-  addMatch(3, 1, 4, 4, 1, '2026-12-22', 'approved', 1, [
-    { side: 'p1', scorer: 'L. Yamal', assist: 'Pedri', min: 11 },
-    { side: 'p1', scorer: 'R. Lewandowski', assist: 'Raphinha', min: 33 },
-    { side: 'p2', scorer: 'B. Saka', assist: 'D. Rice', min: 49 },
-    { side: 'p1', scorer: 'R. Lewandowski', assist: 'L. Yamal', min: 70 },
-    { side: 'p1', scorer: 'Pedri', assist: 'F. de Jong', min: 85 },
-  ]);
-  addMatch(4, 5, 6, 3, 1, '2026-12-20', 'approved', 1, [
-    { side: 'p1', scorer: 'K. Mbappé', assist: 'Vini Jr.', min: 19 },
-    { side: 'p2', scorer: 'L. Martínez', assist: 'N. Barella', min: 44 },
-    { side: 'p1', scorer: 'Vini Jr.', assist: 'J. Bellingham', min: 63 },
-    { side: 'p1', scorer: 'K. Mbappé', assist: 'L. Modrić', min: 81 },
-  ]);
-  addMatch(5, 2, 3, 2, 1, '2026-12-19', 'approved', 1, [
-    { side: 'p1', scorer: 'K. De Bruyne', assist: 'P. Foden', min: 22 },
-    { side: 'p2', scorer: 'H. Kane', assist: 'L. Sané', min: 52 },
-    { side: 'p1', scorer: 'E. Haaland', assist: 'Rodri', min: 82 },
-  ]);
-  addMatch(6, 7, 8, 1, 3, '2026-12-17', 'approved', 1, [
-    { side: 'p2', scorer: 'M. Salah', assist: 'D. Szoboszlai', min: 16 },
-    { side: 'p1', scorer: 'R. Leão', assist: 'C. Pulisic', min: 40 },
-    { side: 'p2', scorer: 'L. Díaz', assist: 'M. Salah', min: 59 },
-    { side: 'p2', scorer: 'M. Salah', assist: 'T. Alexander-Arnold', min: 77 },
-  ]);
-  addMatch(7, 1, 5, 3, 2, '2026-12-14', 'approved', 1, [
-    { side: 'p2', scorer: 'K. Mbappé', assist: 'J. Bellingham', min: 12 },
-    { side: 'p1', scorer: 'Raphinha', assist: 'L. Yamal', min: 28 },
-    { side: 'p1', scorer: 'R. Lewandowski', assist: 'Pedri', min: 54 },
-    { side: 'p2', scorer: 'Vini Jr.', assist: 'L. Modrić', min: 70 },
-    { side: 'p1', scorer: 'L. Yamal', assist: 'F. de Jong', min: 90 },
-  ]);
-  addMatch(8, 2, 5, 2, 1, '2026-12-10', 'approved', 1, [
-    { side: 'p1', scorer: 'E. Haaland', assist: 'Bernardo Silva', min: 21 },
-    { side: 'p2', scorer: 'K. Mbappé', assist: 'Vini Jr.', min: 45 },
-    { side: 'p1', scorer: 'K. De Bruyne', assist: 'P. Foden', min: 79 },
-  ]);
-  addMatch(9, 3, 8, 4, 2, '2026-12-07', 'approved', 1, [
-    { side: 'p1', scorer: 'H. Kane', assist: 'J. Kimmich', min: 8 },
-    { side: 'p2', scorer: 'M. Salah', assist: 'A. Mac Allister', min: 25 },
-    { side: 'p1', scorer: 'J. Musiala', assist: 'H. Kane', min: 38 },
-    { side: 'p1', scorer: 'H. Kane', assist: 'M. Olise', min: 55 },
-    { side: 'p2', scorer: 'D. Núñez', assist: 'M. Salah', min: 64 },
-    { side: 'p1', scorer: 'L. Sané', assist: 'J. Musiala', min: 87 },
-  ]);
-  addMatch(10, 4, 6, 3, 0, '2026-12-05', 'approved', 1, [
-    { side: 'p1', scorer: 'B. Saka', assist: 'D. Rice', min: 15 },
-    { side: 'p1', scorer: 'G. Martinelli', assist: 'M. Ødegaard', min: 51 },
-    { side: 'p1', scorer: 'M. Ødegaard', assist: 'B. Saka', min: 78 },
-  ]);
-  addMatch(11, 6, 7, 2, 1, '2026-12-02', 'approved', 1, [
-    { side: 'p1', scorer: 'L. Martínez', assist: 'M. Thuram', min: 29 },
-    { side: 'p2', scorer: 'R. Leão', assist: 'T. Hernández', min: 60 },
-    { side: 'p1', scorer: 'M. Thuram', assist: 'H. Çalhanoğlu', min: 83 },
-  ], 'medium');
-  addMatch(12, 1, 3, 1, 1, '2026-11-29', 'approved', 1, [
-    { side: 'p1', scorer: 'R. Lewandowski', assist: 'L. Yamal', min: 34 },
-    { side: 'p2', scorer: 'H. Kane', assist: 'J. Musiala', min: 72 },
-  ]);
-  addMatch(13, 2, 4, 2, 0, '2026-12-28', 'pending', 1, [
-    { side: 'p1', scorer: 'E. Haaland', assist: 'K. De Bruyne', min: 31 },
-    { side: 'p1', scorer: 'P. Foden', assist: 'Rodri', min: 74 },
-  ], 'high', 'Awaiting admin review.');
-  addMatch(14, 5, 8, 2, 2, '2026-12-27', 'pending', 1, [
-    { side: 'p1', scorer: 'K. Mbappé', assist: 'Vini Jr.', min: 19 },
-    { side: 'p2', scorer: 'M. Salah', assist: 'L. Díaz', min: 48 },
-    { side: 'p1', scorer: 'J. Bellingham', assist: 'K. Mbappé', min: 71 },
-    { side: 'p2', scorer: 'C. Gakpo', assist: 'M. Salah', min: 89 },
-  ], 'medium', 'Submitted from mobile screenshot.');
-
+function createEmptyDB(): LocalDB {
   return {
     nextIds: {
       season: 2,
-      player: 9,
-      tournament: 4,
-      match: 15,
-      goal: goalId,
-      user: 2,
+      player: 1,
+      tournament: 1,
+      match: 1,
+      goal: 1,
+      user: 1,
     },
-    seasons,
-    players,
-    tournaments,
-    matches,
-    goals,
-    users: [
+    seasons: [
       {
-        ...LOCAL_ADMIN_PROFILE,
-        createdAt: new Date().toISOString(),
+        id: 1,
+        name: 'Season 1',
+        isActive: true,
+        startDate: new Date().toISOString().slice(0, 10),
+        endDate: null,
       },
     ],
+    players: [],
+    tournaments: [],
+    matches: [],
+    goals: [],
+    users: [],
   };
 }
 
@@ -399,27 +169,35 @@ function loadDB(): LocalDB {
     if (raw) {
       const parsed = JSON.parse(raw) as LocalDB;
       if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.seasons)) {
+        if (!Array.isArray(parsed.users)) parsed.users = [];
         return parsed;
       }
     }
   } catch {
-    // Corrupted storage falls back to fresh seed
+    // Fall back to empty clean DB
   }
-  const seed = createSeedDB();
-  saveDB(seed);
-  return seed;
+  const empty = createEmptyDB();
+  saveDB(empty);
+  return empty;
 }
 
 function saveDB(db: LocalDB): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   } catch {
-    // Storage quota full — silently keep in memory for this session
+    // Storage quota exceeded
   }
 }
 
-export function resetLocalLeagueData(): void {
-  saveDB(createSeedDB());
+function toSafeUser(u: StoredUser): AuthProfile & { createdAt: string } {
+  return {
+    id: u.id,
+    uid: u.uid,
+    email: u.email,
+    displayName: u.displayName,
+    role: u.role === 'admin' ? 'admin' : 'player',
+    createdAt: u.createdAt,
+  };
 }
 
 function getActiveSeason(db: LocalDB): SeasonDTO | null {
@@ -569,11 +347,11 @@ function buildMatches(
         tournamentName: m.tournamentId ? tourMap.get(m.tournamentId)?.name ?? null : null,
         player1Id: m.player1Id,
         player1Username: p1?.username ?? 'Unknown',
-        player1Tag: p1?.teamTag ?? 'APX',
+        player1Tag: p1?.teamTag ?? 'MF',
         player1Avatar: resolveLeagueImage(p1?.avatarUrl),
         player2Id: m.player2Id,
         player2Username: p2?.username ?? 'Unknown',
-        player2Tag: p2?.teamTag ?? 'APX',
+        player2Tag: p2?.teamTag ?? 'MF',
         player2Avatar: resolveLeagueImage(p2?.avatarUrl),
         player1Score: m.player1Score,
         player2Score: m.player2Score,
@@ -626,18 +404,87 @@ function parseBody(init?: RequestInit): Record<string, unknown> {
   }
 }
 
+function requireLocalAuth(): Response | null {
+  if (!activeLocalUser) {
+    return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+  }
+  return null;
+}
+
+function requireLocalAdmin(): Response | null {
+  if (!activeLocalUser) {
+    return jsonResponse({ error: 'Authentication required. Please sign in.' }, 401);
+  }
+  if (activeLocalUser.role !== 'admin') {
+    return jsonResponse({ error: 'Administrator access is restricted to the league owner.' }, 403);
+  }
+  return null;
+}
+
 export async function handleStandaloneRequest(
   input: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const url = new URL(input, 'http://local.apexpitch');
+  const url = new URL(input, 'http://local.mordenfootball');
   const path = url.pathname;
   const method = (init.method ?? 'GET').toUpperCase();
   const db = loadDB();
 
-  // Auth profile
+  // Register account
+  if (path === '/api/auth/register' && method === 'POST') {
+    const body = parseBody(init);
+    const displayName = String(body.displayName ?? '').trim();
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const password = String(body.password ?? '');
+    if (displayName.length < 2) {
+      return jsonResponse({ error: 'Display name must be at least 2 characters.' }, 400);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+    }
+    if (password.length < 8) {
+      return jsonResponse({ error: 'Password must be at least 8 characters.' }, 400);
+    }
+    if (db.users.some((u) => u.email === email)) {
+      return jsonResponse({ error: 'An account with this email already exists.' }, 409);
+    }
+    // Only the league owner email receives admin access
+    const role: 'admin' | 'player' = email === OWNER_ADMIN_EMAIL ? 'admin' : 'player';
+    const user: StoredUser = {
+      id: db.nextIds.user++,
+      uid: `email:${email}`,
+      email,
+      displayName,
+      passwordHash: await hashLocalPassword(password),
+      role,
+      createdAt: new Date().toISOString(),
+    };
+    db.users.push(user);
+    saveDB(db);
+    const safe = toSafeUser(user);
+    activeLocalUser = safe;
+    return jsonResponse({ user: safe, token: `local:${safe.id}` }, 201);
+  }
+
+  // Login
+  if (path === '/api/auth/login' && method === 'POST') {
+    const body = parseBody(init);
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const password = String(body.password ?? '');
+    const record = db.users.find((u) => u.email === email);
+    if (!record || !(await verifyLocalPassword(password, record.passwordHash))) {
+      return jsonResponse({ error: 'Invalid email or password.' }, 401);
+    }
+    const safe = toSafeUser(record);
+    activeLocalUser = safe;
+    return jsonResponse({ user: safe, token: `local:${safe.id}` });
+  }
+
+  // Current profile
   if (path === '/api/me' && method === 'GET') {
-    return jsonResponse({ user: LOCAL_ADMIN_PROFILE });
+    const err = requireLocalAuth();
+    if (err) return err;
+    return jsonResponse({ user: activeLocalUser });
   }
 
   // League summary
@@ -693,19 +540,20 @@ export async function handleStandaloneRequest(
     return jsonResponse({ players: buildStandings(db, sid) });
   }
   if (path === '/api/players' && method === 'POST') {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const body = parseBody(init);
     const username = String(body.username ?? '').trim();
     if (username.length < 2) return jsonResponse({ error: 'Username must be at least 2 characters.' }, 400);
     if (db.players.some((p) => p.username.toLowerCase() === username.toLowerCase())) {
       return jsonResponse({ error: 'A player with that username already exists.' }, 409);
     }
-    const nextCodeNum = 1000 + db.nextIds.player;
     const player: StoredPlayer = {
       id: db.nextIds.player++,
-      playerCode: `EF-${nextCodeNum}`,
+      playerCode: `MF-${1000 + db.nextIds.player}`,
       username,
       fullName: String(body.fullName ?? username).trim(),
-      teamTag: String(body.teamTag ?? 'APX').trim().toUpperCase().slice(0, 5),
+      teamTag: String(body.teamTag ?? 'MF').trim().toUpperCase().slice(0, 5),
       preferredClub: String(body.preferredClub ?? 'FC Barcelona').trim(),
       country: String(body.country ?? 'Global').trim(),
       avatarUrl: body.avatarUrl ? String(body.avatarUrl) : null,
@@ -716,6 +564,8 @@ export async function handleStandaloneRequest(
   }
   const playerIdMatch = /^\/api\/players\/(\d+)$/.exec(path);
   if (playerIdMatch) {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const id = Number(playerIdMatch[1]);
     const idx = db.players.findIndex((p) => p.id === id);
     if (idx === -1) return jsonResponse({ error: 'Player not found.' }, 404);
@@ -768,6 +618,8 @@ export async function handleStandaloneRequest(
   }
 
   if (path === '/api/matches/ocr' && method === 'POST') {
+    const err = requireLocalAuth();
+    if (err) return err;
     const today = new Date().toISOString().slice(0, 10);
     const extracted: OcrExtractedMatch = {
       player1Name: db.players[0]?.username ?? '',
@@ -784,6 +636,8 @@ export async function handleStandaloneRequest(
   }
 
   if (path === '/api/matches' && method === 'POST') {
+    const err = requireLocalAuth();
+    if (err) return err;
     const body = parseBody(init);
     const p1Id = Number(body.player1Id);
     const p2Id = Number(body.player2Id);
@@ -791,7 +645,8 @@ export async function handleStandaloneRequest(
       return jsonResponse({ error: 'Select two different players.' }, 400);
     }
     const seasonId = Number(body.seasonId) || getActiveSeason(db)?.id || 1;
-    const status: MatchStatus = body.autoApprove ? 'approved' : 'pending';
+    const canAutoApprove = activeLocalUser?.role === 'admin' && Boolean(body.autoApprove);
+    const status: MatchStatus = canAutoApprove ? 'approved' : 'pending';
     const match: StoredMatch = {
       id: db.nextIds.match++,
       seasonId,
@@ -828,6 +683,8 @@ export async function handleStandaloneRequest(
 
   const matchStatusRe = /^\/api\/matches\/(\d+)\/status$/.exec(path);
   if (matchStatusRe && method === 'PATCH') {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const id = Number(matchStatusRe[1]);
     const found = db.matches.find((m) => m.id === id);
     if (!found) return jsonResponse({ error: 'Match not found.' }, 404);
@@ -842,6 +699,8 @@ export async function handleStandaloneRequest(
 
   const matchIdRe = /^\/api\/matches\/(\d+)$/.exec(path);
   if (matchIdRe) {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const id = Number(matchIdRe[1]);
     const idx = db.matches.findIndex((m) => m.id === id);
     if (idx === -1) return jsonResponse({ error: 'Match not found.' }, 404);
@@ -855,22 +714,6 @@ export async function handleStandaloneRequest(
         curr.status = body.status;
       }
       if (body.notes !== undefined) curr.notes = body.notes ? String(body.notes) : null;
-      if (Array.isArray(body.goals)) {
-        db.goals = db.goals.filter((g) => g.matchId !== id);
-        for (const g of body.goals as Array<Record<string, unknown>>) {
-          const pid = g.side === 'player2' ? curr.player2Id : curr.player1Id;
-          const assist = g.assistName ? String(g.assistName).trim() : null;
-          db.goals.push({
-            id: db.nextIds.goal++,
-            matchId: id,
-            playerId: pid,
-            scorerName: String(g.scorerName ?? 'Unknown').trim(),
-            assistPlayerId: assist ? pid : null,
-            assistName: assist,
-            minute: Number(g.minute) || 45,
-          });
-        }
-      }
       saveDB(db);
       return jsonResponse({ match: curr });
     }
@@ -936,6 +779,8 @@ export async function handleStandaloneRequest(
     return jsonResponse({ tournaments: buildTournaments(db, sid) });
   }
   if (path === '/api/tournaments' && method === 'POST') {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const body = parseBody(init);
     const seasonId = Number(body.seasonId) || getActiveSeason(db)?.id || 1;
     const tour: StoredTournament = {
@@ -943,7 +788,7 @@ export async function handleStandaloneRequest(
       seasonId,
       name: String(body.name ?? 'New Tournament').trim(),
       format: String(body.format ?? 'League'),
-      status: (body.status === 'active' || body.status === 'completed' ? body.status : 'upcoming'),
+      status: body.status === 'active' || body.status === 'completed' ? body.status : 'upcoming',
       prizePool: String(body.prizePool ?? 'League Trophy').trim(),
       startDate: String(body.startDate ?? new Date().toISOString().slice(0, 10)),
       endDate: body.endDate ? String(body.endDate) : null,
@@ -955,6 +800,8 @@ export async function handleStandaloneRequest(
   }
   const tourRe = /^\/api\/tournaments\/(\d+)$/.exec(path);
   if (tourRe) {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const id = Number(tourRe[1]);
     const idx = db.tournaments.findIndex((t) => t.id === id);
     if (idx === -1) return jsonResponse({ error: 'Tournament not found.' }, 404);
@@ -991,6 +838,8 @@ export async function handleStandaloneRequest(
 
   // Seasons
   if (path === '/api/seasons' && method === 'POST') {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const body = parseBody(init);
     const setActive = body.setActive !== false;
     if (setActive) {
@@ -1009,6 +858,8 @@ export async function handleStandaloneRequest(
   }
   const actRe = /^\/api\/seasons\/(\d+)\/activate$/.exec(path);
   if (actRe && method === 'POST') {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const id = Number(actRe[1]);
     const found = db.seasons.find((s) => s.id === id);
     if (!found) return jsonResponse({ error: 'Season not found.' }, 404);
@@ -1019,10 +870,14 @@ export async function handleStandaloneRequest(
 
   // Admin users
   if (path === '/api/admin/users' && method === 'GET') {
-    return jsonResponse({ users: db.users });
+    const err = requireLocalAdmin();
+    if (err) return err;
+    return jsonResponse({ users: db.users.map(toSafeUser) });
   }
   const roleRe = /^\/api\/admin\/users\/(\d+)\/role$/.exec(path);
   if (roleRe && method === 'PATCH') {
+    const err = requireLocalAdmin();
+    if (err) return err;
     const id = Number(roleRe[1]);
     const body = parseBody(init);
     const user = db.users.find((u) => u.id === id);
@@ -1030,7 +885,7 @@ export async function handleStandaloneRequest(
     if (body.role === 'admin' || body.role === 'player') {
       user.role = body.role;
       saveDB(db);
-      return jsonResponse({ user });
+      return jsonResponse({ user: toSafeUser(user) });
     }
     return jsonResponse({ error: 'Invalid role.' }, 400);
   }

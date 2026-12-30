@@ -2,7 +2,6 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
-  Crown,
   GitCompareArrows,
   LayoutDashboard,
   LogIn,
@@ -34,7 +33,6 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'h2h', label: 'Head-to-Head', icon: GitCompareArrows },
   { key: 'statistics', label: 'Statistics', icon: BarChart3 },
   { key: 'tournaments', label: 'Tournaments', icon: Shield },
-  { key: 'legends', label: 'Legends', icon: Crown },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -74,15 +72,15 @@ export function Sidebar({
 
   const renderBrand = (isCompact: boolean) => (
     <div className="flex items-center gap-3 px-4 h-16 border-b border-white/[0.08] shrink-0">
-      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#a3ff12] to-[#10b981] flex items-center justify-center shrink-0 shadow-[0_0_20px_-6px_rgba(163,255,18,0.65)]">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#05080f]" fill="none" stroke="currentColor" strokeWidth="2.4">
+      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff2a3a] to-[#dc2626] flex items-center justify-center shrink-0 shadow-[0_0_20px_-6px_rgba(255,42,58,0.65)]">
+        <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7l4 3-1.5 4.5h-5L8 10l4-3z" fill="currentColor" stroke="none" />
         </svg>
       </div>
       {!isCompact && (
         <span className="font-display font-bold text-lg tracking-tight text-white whitespace-nowrap">
-          ApexPitch
+          Morden Football
         </span>
       )}
     </div>
@@ -93,7 +91,8 @@ export function Sidebar({
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const active = activePage === item.key;
-        const showPending = item.key === 'settings' && pendingCount > 0;
+        const showPending =
+          item.key === 'settings' && userProfile?.role === 'admin' && pendingCount > 0;
         return (
           <button
             key={item.key}
@@ -102,7 +101,7 @@ export function Sidebar({
             title={isCompact ? item.label : undefined}
             className={`group relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
               active
-                ? 'bg-[#a3ff12]/12 text-[#a3ff12] border border-[#a3ff12]/25'
+                ? 'bg-[#ff2a3a]/12 text-[#ff2a3a] border border-[#ff2a3a]/25'
                 : 'text-slate-400 hover:text-white hover:bg-white/[0.05] border border-transparent'
             } ${isCompact ? 'justify-center' : ''}`}
           >
@@ -129,7 +128,7 @@ export function Sidebar({
             isCompact ? 'justify-center' : ''
           }`}
         >
-          <div className="w-8 h-8 rounded-lg bg-[#10b981]/20 border border-[#10b981]/30 flex items-center justify-center text-xs font-display font-bold text-[#a3ff12] shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[#dc2626]/20 border border-[#dc2626]/30 flex items-center justify-center text-xs font-display font-bold text-[#ff2a3a] shrink-0">
             {(userProfile.displayName || userProfile.email).slice(0, 2).toUpperCase()}
           </div>
           {!isCompact && (
@@ -159,7 +158,7 @@ export function Sidebar({
           type="button"
           onClick={onSignIn}
           disabled={authLoading}
-          className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60`}
+          className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60`}
         >
           <LogIn className="w-4 h-4 shrink-0" />
           {!isCompact && <span>{authLoading ? 'Signing in...' : 'Sign In'}</span>}
@@ -182,7 +181,7 @@ export function Sidebar({
     <>
       {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden lg:flex flex-col fixed top-0 left-0 bottom-0 z-30 bg-[#060b14]/95 border-r border-white/[0.08] transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col fixed top-0 left-0 bottom-0 z-30 bg-[#08080b]/95 border-r border-white/[0.08] transition-[width] duration-200 ${
           collapsed ? 'w-[76px]' : 'w-[248px]'
         }`}
       >
@@ -193,14 +192,14 @@ export function Sidebar({
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-[#0e1729] border border-white/15 text-slate-300 hover:text-[#a3ff12] hover:border-[#a3ff12]/40 flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-[#14141b] border border-white/15 text-slate-300 hover:text-[#ff2a3a] hover:border-[#ff2a3a]/40 flex items-center justify-center transition-colors cursor-pointer"
         >
           {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
         </button>
       </aside>
 
       {/* Mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between bg-[#05080f]/95 border-b border-white/[0.08]">
+      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between bg-[#050507]/95 border-b border-white/[0.08]">
         <button
           type="button"
           onClick={onOpenMobile}
@@ -210,13 +209,13 @@ export function Sidebar({
           <Menu className="w-5 h-5" />
         </button>
         <span className="font-display font-bold text-base tracking-tight text-white whitespace-nowrap">
-          ApexPitch
+          Morden Football
         </span>
         {userProfile ? (
           <button
             type="button"
             onClick={() => handlePick('settings')}
-            className="w-8 h-8 rounded-lg bg-[#10b981]/20 border border-[#10b981]/30 flex items-center justify-center text-xs font-display font-bold text-[#a3ff12] cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-[#dc2626]/20 border border-[#dc2626]/30 flex items-center justify-center text-xs font-display font-bold text-[#ff2a3a] cursor-pointer"
           >
             {(userProfile.displayName || userProfile.email).slice(0, 2).toUpperCase()}
           </button>
@@ -225,7 +224,7 @@ export function Sidebar({
             type="button"
             onClick={onSignIn}
             disabled={authLoading}
-            className="px-3 py-1.5 rounded-lg bg-[#a3ff12] text-[#05080f] text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="px-3 py-1.5 rounded-lg bg-[#ff2a3a] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
           >
             Sign In
           </button>
@@ -248,7 +247,7 @@ export function Sidebar({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-[264px] max-w-[82vw] bg-[#060b14] border-r border-white/10 flex flex-col h-full"
+              className="relative z-10 w-[264px] max-w-[82vw] bg-[#08080b] border-r border-white/10 flex flex-col h-full"
             >
               <div className="flex items-center justify-between pr-3 border-b border-white/[0.08]">
                 <div className="flex-1">{renderBrand(false)}</div>
@@ -270,7 +269,7 @@ export function Sidebar({
 
       {/* Mobile bottom quick navigation (compact <= 64px height) */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-15 px-2 bg-[#060b14]/95 border-t border-white/[0.08] flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-15 px-2 bg-[#08080b]/95 border-t border-white/[0.08] flex items-center justify-around"
         aria-label="Quick navigation"
       >
         {[
@@ -278,7 +277,11 @@ export function Sidebar({
           { key: 'leaderboard' as PageKey, label: 'Table', icon: Trophy },
           { key: 'matches' as PageKey, label: 'Matches', icon: Swords },
           { key: 'players' as PageKey, label: 'Players', icon: Users },
-          { key: 'settings' as PageKey, label: 'Admin', icon: Settings },
+          {
+            key: 'settings' as PageKey,
+            label: userProfile?.role === 'admin' ? 'Admin' : 'Account',
+            icon: Settings,
+          },
         ].map((item) => {
           const Icon = item.icon;
           const active = activePage === item.key;
@@ -288,7 +291,7 @@ export function Sidebar({
               type="button"
               onClick={() => handlePick(item.key)}
               className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer min-w-[56px] ${
-                active ? 'text-[#a3ff12]' : 'text-slate-400 hover:text-white'
+                active ? 'text-[#ff2a3a]' : 'text-slate-400 hover:text-white'
               }`}
             >
               <Icon className="w-4.5 h-4.5" />

@@ -59,7 +59,7 @@ export function PlayersPage({
             <button
               type="button"
               onClick={onOpenAdminPlayers}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#a3ff12] hover:bg-[#b5ff42] text-[#05080f] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ff2a3a] hover:bg-[#ff4757] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4" />
               Manage Roster
@@ -77,11 +77,11 @@ export function PlayersPage({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search username, ID, or club..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0e1729]/80 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#a3ff12]/50"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#14141b]/80 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#ff2a3a]/50"
           />
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0e1729] border border-white/10 self-start">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#14141b] border border-white/10 self-start">
           {[
             { key: 'rank' as const, label: 'Rank' },
             { key: 'goals' as const, label: 'Goals' },
@@ -93,7 +93,7 @@ export function PlayersPage({
               onClick={() => setSortBy(tab.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 sortBy === tab.key
-                  ? 'bg-[#a3ff12] text-[#05080f] font-semibold'
+                  ? 'bg-[#ff2a3a] text-white font-semibold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -130,14 +130,14 @@ export function PlayersPage({
                           {p.username}
                         </h3>
                         <div className="text-xs text-slate-300 truncate">{p.fullName}</div>
-                        <div className="text-xs text-emerald-400 truncate mt-0.5">{p.preferredClub}</div>
+                        <div className="text-xs text-red-400 truncate mt-0.5">{p.preferredClub}</div>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="text-[11px] text-slate-400">Rank</div>
                       <div
                         className={`font-display text-2xl font-bold tabular-nums ${
-                          p.rank === 1 ? 'text-amber-300' : p.rank <= 3 ? 'text-[#a3ff12]' : 'text-white'
+                          p.rank === 1 ? 'text-amber-300' : p.rank <= 3 ? 'text-[#ff2a3a]' : 'text-white'
                         }`}
                       >
                         #{p.rank}
@@ -152,7 +152,7 @@ export function PlayersPage({
                       <div className="text-[11px] text-slate-400">Matches</div>
                     </div>
                     <div>
-                      <div className="font-mono text-base font-bold text-emerald-400 tabular-nums">{p.wins}</div>
+                      <div className="font-mono text-base font-bold text-red-400 tabular-nums">{p.wins}</div>
                       <div className="text-[11px] text-slate-400">Wins</div>
                     </div>
                     <div>
@@ -166,20 +166,20 @@ export function PlayersPage({
                   </div>
 
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-2">
+                    <div className="rounded-xl bg-[#050507]/60 border border-white/[0.06] py-2">
                       <div className="font-mono text-sm font-semibold text-white tabular-nums">
                         {p.goalsFor}
                       </div>
                       <div className="text-[11px] text-slate-400">GF</div>
                     </div>
-                    <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-2">
+                    <div className="rounded-xl bg-[#050507]/60 border border-white/[0.06] py-2">
                       <div className="font-mono text-sm font-semibold text-white tabular-nums">
                         {p.goalsAgainst}
                       </div>
                       <div className="text-[11px] text-slate-400">GA</div>
                     </div>
-                    <div className="rounded-xl bg-[#05080f]/60 border border-white/[0.06] py-2">
-                      <div className="font-mono text-sm font-semibold text-[#a3ff12] tabular-nums">
+                    <div className="rounded-xl bg-[#050507]/60 border border-white/[0.06] py-2">
+                      <div className="font-mono text-sm font-semibold text-[#ff2a3a] tabular-nums">
                         {p.winPercentage}%
                       </div>
                       <div className="text-[11px] text-slate-400">Win %</div>
@@ -200,7 +200,7 @@ export function PlayersPage({
                             key={i}
                             className={`mr-1 font-semibold ${
                               f === 'W'
-                                ? 'text-emerald-400'
+                                ? 'text-red-400'
                                 : f === 'D'
                                   ? 'text-slate-300'
                                   : 'text-rose-400'
@@ -215,7 +215,7 @@ export function PlayersPage({
                   <button
                     type="button"
                     onClick={() => onComparePlayer(p.id)}
-                    className="text-xs font-medium text-[#a3ff12] hover:underline cursor-pointer whitespace-nowrap"
+                    className="text-xs font-medium text-[#ff2a3a] hover:underline cursor-pointer whitespace-nowrap"
                   >
                     Compare H2H
                   </button>
