@@ -11,7 +11,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { authFetch } from '../lib/firebase.ts';
+import { authFetch, publicFetch } from '../lib/firebase.ts';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
 import type {
   AuthProfile,
@@ -154,7 +154,7 @@ export function MatchesPage({
     setPreviewLoading(true);
     setPreviewImg(null);
     try {
-      const res = await fetch(`/api/matches/${m.id}/screenshot`);
+      const res = await publicFetch(`/api/matches/${m.id}/screenshot`);
       const data = await res.json();
       setPreviewImg(data.screenshotData ?? null);
     } catch {

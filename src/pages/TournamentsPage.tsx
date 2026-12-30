@@ -1,6 +1,7 @@
 import { Calendar, Shield, Trophy } from 'lucide-react';
 import { Trophy3D } from '../components/three/Trophy3D.tsx';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
+import { LEAGUE_IMAGES } from '../assets/images/index.ts';
 import type { PlayerStandingDTO, TournamentDTO } from '../types/league.ts';
 
 interface TournamentsPageProps {
@@ -11,7 +12,7 @@ interface TournamentsPageProps {
   onOpenAdminTournaments: () => void;
 }
 
-const ARENA_BANNER = '/src/assets/images/tournament_arena_banner_1798529954052.jpg';
+const ARENA_BANNER = LEAGUE_IMAGES.tournamentArenaBanner;
 
 export function TournamentsPage({
   tournaments,

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -8,11 +9,17 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { HeroFootball3D } from '../components/three/HeroFootball3D.tsx';
-import { StadiumField3D } from '../components/three/StadiumField3D.tsx';
+
+const HeroFootball3D = lazy(() =>
+  import('../components/three/HeroFootball3D.tsx').then((m) => ({ default: m.HeroFootball3D })),
+);
+const StadiumField3D = lazy(() =>
+  import('../components/three/StadiumField3D.tsx').then((m) => ({ default: m.StadiumField3D })),
+);
 import { AnimatedNumber } from '../components/AnimatedNumber.tsx';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
 import { FOOTBALL_LEGENDS } from '../data/legends.ts';
+import { LEAGUE_IMAGES } from '../assets/images/index.ts';
 import type { LeagueSummaryDTO, PageKey } from '../types/league.ts';
 
 interface DashboardPageProps {
@@ -21,7 +28,7 @@ interface DashboardPageProps {
   onQuickRecordMatch: () => void;
 }
 
-const HERO_STADIUM = '/src/assets/images/hero_stadium_backdrop_1798529954950.jpg';
+const HERO_STADIUM = LEAGUE_IMAGES.heroStadiumBackdrop;
 
 export function DashboardPage({
   summary,
@@ -40,6 +47,8 @@ export function DashboardPage({
           src={HERO_STADIUM}
           alt="Futuristic esports football stadium at night"
           referrerPolicy="no-referrer"
+          loading="eager"
+          fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
         <div
@@ -100,7 +109,13 @@ export function DashboardPage({
 
           {/* 3D Rotating Football Viewport */}
           <div className="lg:col-span-5 h-[270px] sm:h-[310px] lg:h-[340px] w-full flex items-center justify-center">
-            <HeroFootball3D />
+            <Suspense
+              fallback={
+                <div className="w-44 h-44 rounded-full border border-[#a3ff12]/25 bg-[#a3ff12]/5 animate-pulse" />
+              }
+            >
+              <HeroFootball3D />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -409,7 +424,13 @@ export function DashboardPage({
             </button>
           </div>
           <div className="h-[260px] sm:h-[290px] w-full flex items-center justify-center">
-            <StadiumField3D />
+            <Suspense
+              fallback={
+                <div className="w-full h-full rounded-2xl bg-[#0a1220] border border-white/5 animate-pulse" />
+              }
+            >
+              <StadiumField3D />
+            </Suspense>
           </div>
         </div>
 

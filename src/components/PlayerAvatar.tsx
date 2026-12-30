@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { resolveLeagueImage } from '../assets/images/index.ts';
 
 interface PlayerAvatarProps {
   username: string;
@@ -47,12 +48,14 @@ export function PlayerAvatar({
 
   const grad = gradients[username.charCodeAt(0) % gradients.length];
 
-  if (avatarUrl && !imgError) {
+  const resolvedAvatar = resolveLeagueImage(avatarUrl);
+  if (resolvedAvatar && !imgError) {
     return (
       <img
-        src={avatarUrl}
+        src={resolvedAvatar}
         alt={`${username} avatar`}
         referrerPolicy="no-referrer"
+        decoding="async"
         onError={() => setImgError(true)}
         className={`${sizeMap[size]} rounded-xl object-cover shrink-0 bg-[#0e1729] ${ringClass}`}
       />

@@ -729,13 +729,18 @@ app.patch('/api/admin/users/:id/role', requireAdmin, async (req: AuthRequest, re
   }
 });
 
+// Explicit JSON 404 for unmatched API paths (prevents SPA HTML fallback)
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
 // Serve Vite in dev or static dist in production
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, allowedHosts: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);

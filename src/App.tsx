@@ -1,19 +1,39 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
-import { auth, authFetch, logOut, optionalAuthFetch, signInWithGoogle } from './lib/firebase.ts';
+import { auth, authFetch, logOut, publicFetch, signInWithGoogle } from './lib/firebase.ts';
+import { isStandaloneMode, LOCAL_ADMIN_PROFILE } from './lib/localLeagueStore.ts';
 import { Sidebar } from './components/Sidebar.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
-import { PlayersPage } from './pages/PlayersPage.tsx';
-import { LeaderboardPage } from './pages/LeaderboardPage.tsx';
-import { MatchesPage } from './pages/MatchesPage.tsx';
-import { GoalScorersPage } from './pages/GoalScorersPage.tsx';
-import { HeadToHeadPage } from './pages/HeadToHeadPage.tsx';
-import { StatisticsPage } from './pages/StatisticsPage.tsx';
-import { TournamentsPage } from './pages/TournamentsPage.tsx';
-import { LegendsPage } from './pages/LegendsPage.tsx';
-import { SettingsAdminPage } from './pages/SettingsAdminPage.tsx';
+
+const PlayersPage = lazy(() =>
+  import('./pages/PlayersPage.tsx').then((m) => ({ default: m.PlayersPage })),
+);
+const LeaderboardPage = lazy(() =>
+  import('./pages/LeaderboardPage.tsx').then((m) => ({ default: m.LeaderboardPage })),
+);
+const MatchesPage = lazy(() =>
+  import('./pages/MatchesPage.tsx').then((m) => ({ default: m.MatchesPage })),
+);
+const GoalScorersPage = lazy(() =>
+  import('./pages/GoalScorersPage.tsx').then((m) => ({ default: m.GoalScorersPage })),
+);
+const HeadToHeadPage = lazy(() =>
+  import('./pages/HeadToHeadPage.tsx').then((m) => ({ default: m.HeadToHeadPage })),
+);
+const StatisticsPage = lazy(() =>
+  import('./pages/StatisticsPage.tsx').then((m) => ({ default: m.StatisticsPage })),
+);
+const TournamentsPage = lazy(() =>
+  import('./pages/TournamentsPage.tsx').then((m) => ({ default: m.TournamentsPage })),
+);
+const LegendsPage = lazy(() =>
+  import('./pages/LegendsPage.tsx').then((m) => ({ default: m.LegendsPage })),
+);
+const SettingsAdminPage = lazy(() =>
+  import('./pages/SettingsAdminPage.tsx').then((m) => ({ default: m.SettingsAdminPage })),
+);
 import type {
   AuthProfile,
   LeagueSummaryDTO,
@@ -42,8 +62,12 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync Firebase auth session with backend profile & role
+  // Sync auth session (standalone mode uses Local Admin with no Google Sign-In required)
   useEffect(() => {
+    if (isStandaloneMode()) {
+      setUserProfile(LOCAL_ADMIN_PROFILE);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         setUserProfile(null);
@@ -67,25 +91,34 @@ export default function App() {
     const query = sid ? `?seasonId=${sid}` : '';
     try {
       setError(null);
-      const [sumRes, matchRes] = await Promise.all([
-        optionalAuthFetch(`/api/league/summary${query}`),
-        optionalAuthFetch(`/api/matches${query}`),
-      ]);
-      if (!sumRes.ok || !matchRes.ok) {
-        throw new Error('Unable to load league data from server.');
+      // Fire public reads immediately without waiting for Firebase Auth initialization.
+      const matchPromise = publicFetch(`/api/matches${query}`)
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return (await res.json()) as { matches: MatchDTO[] };
+        })
+        .catch(() => null);
+
+      const sumRes = await publicFetch(`/api/league/summary${query}`);
+      if (!sumRes.ok) {
+        throw new Error(`Unable to load league data from server (HTTP ${sumRes.status}).`);
       }
-      const [sumJson, matchJson] = await Promise.all([
-        sumRes.json() as Promise<LeagueSummaryDTO>,
-        matchRes.json() as Promise<{ matches: MatchDTO[] }>,
-      ]);
+      const sumJson = (await sumRes.json()) as LeagueSummaryDTO;
       setSummary(sumJson);
-      setAllMatches(matchJson.matches ?? []);
+      if (isStandaloneMode()) {
+        setUserProfile((prev) => prev ?? LOCAL_ADMIN_PROFILE);
+      }
       if (sid === null && sumJson.activeSeason) {
         setSelectedSeasonId(sumJson.activeSeason.id);
       }
+      setLoading(false);
+
+      const matchJson = await matchPromise;
+      if (matchJson) {
+        setAllMatches(matchJson.matches ?? []);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load league data.');
-    } finally {
       setLoading(false);
     }
   }, [selectedSeasonId]);
@@ -95,6 +128,10 @@ export default function App() {
   }, [fetchLeagueData]);
 
   const handleSignIn = async () => {
+    if (isStandaloneMode()) {
+      setUserProfile(LOCAL_ADMIN_PROFILE);
+      return;
+    }
     setAuthLoading(true);
     setAuthError(null);
     try {
@@ -109,6 +146,10 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    if (isStandaloneMode()) {
+      setUserProfile(null);
+      return;
+    }
     await logOut();
     setUserProfile(null);
   };
@@ -238,78 +279,87 @@ export default function App() {
                     }}
                   />
                 )}
-                {activePage === 'players' && (
-                  <PlayersPage
-                    players={summary.standings}
-                    isAdmin={userProfile?.role === 'admin'}
-                    onOpenAdminPlayers={() => {
-                      setAdminInitialTab('players');
-                      navigate('settings');
-                    }}
-                    onComparePlayer={(pid) => {
-                      setH2hPlayerAId(pid);
-                      navigate('h2h');
-                    }}
-                  />
-                )}
-                {activePage === 'leaderboard' && (
-                  <LeaderboardPage
-                    standings={summary.standings}
-                    seasonName={summary.activeSeason?.name ?? 'Current Season'}
-                  />
-                )}
-                {activePage === 'matches' && (
-                  <MatchesPage
-                    matches={allMatches}
-                    players={summary.standings}
-                    tournaments={summary.tournaments}
-                    activeSeasonId={summary.activeSeason?.id ?? null}
-                    userProfile={userProfile}
-                    initialTab={matchesInitialTab}
-                    onRequireSignIn={handleSignIn}
-                    onRefresh={() => fetchLeagueData()}
-                  />
-                )}
-                {activePage === 'scorers' && (
-                  <GoalScorersPage scorers={summary.scorers} />
-                )}
-                {activePage === 'h2h' && (
-                  <HeadToHeadPage
-                    players={summary.standings}
-                    initialPlayerAId={h2hPlayerAId}
-                    seasonId={summary.activeSeason?.id ?? null}
-                  />
-                )}
-                {activePage === 'statistics' && (
-                  <StatisticsPage summary={summary} />
-                )}
-                {activePage === 'tournaments' && (
-                  <TournamentsPage
-                    tournaments={summary.tournaments}
-                    leader={summary.standings[0] ?? null}
-                    seasonName={summary.activeSeason?.name ?? 'Current Season'}
-                    isAdmin={userProfile?.role === 'admin'}
-                    onOpenAdminTournaments={() => {
-                      setAdminInitialTab('tournaments');
-                      navigate('settings');
-                    }}
-                  />
-                )}
-                {activePage === 'legends' && <LegendsPage />}
-                {activePage === 'settings' && (
-                  <SettingsAdminPage
-                    userProfile={userProfile}
-                    players={summary.standings}
-                    matches={allMatches}
-                    tournaments={summary.tournaments}
-                    seasons={summary.seasons}
-                    activeSeason={summary.activeSeason}
-                    initialAdminTab={adminInitialTab}
-                    onSignIn={handleSignIn}
-                    onSignOut={handleSignOut}
-                    onRefresh={() => fetchLeagueData()}
-                  />
-                )}
+                <Suspense
+                  fallback={
+                    <div className="space-y-4 animate-pulse">
+                      <div className="h-28 rounded-2xl bg-[#0e1729]/70 border border-white/5" />
+                      <div className="h-72 rounded-2xl bg-[#0e1729]/70 border border-white/5" />
+                    </div>
+                  }
+                >
+                  {activePage === 'players' && (
+                    <PlayersPage
+                      players={summary.standings}
+                      isAdmin={userProfile?.role === 'admin'}
+                      onOpenAdminPlayers={() => {
+                        setAdminInitialTab('players');
+                        navigate('settings');
+                      }}
+                      onComparePlayer={(pid) => {
+                        setH2hPlayerAId(pid);
+                        navigate('h2h');
+                      }}
+                    />
+                  )}
+                  {activePage === 'leaderboard' && (
+                    <LeaderboardPage
+                      standings={summary.standings}
+                      seasonName={summary.activeSeason?.name ?? 'Current Season'}
+                    />
+                  )}
+                  {activePage === 'matches' && (
+                    <MatchesPage
+                      matches={allMatches}
+                      players={summary.standings}
+                      tournaments={summary.tournaments}
+                      activeSeasonId={summary.activeSeason?.id ?? null}
+                      userProfile={userProfile}
+                      initialTab={matchesInitialTab}
+                      onRequireSignIn={handleSignIn}
+                      onRefresh={() => fetchLeagueData()}
+                    />
+                  )}
+                  {activePage === 'scorers' && (
+                    <GoalScorersPage scorers={summary.scorers} />
+                  )}
+                  {activePage === 'h2h' && (
+                    <HeadToHeadPage
+                      players={summary.standings}
+                      initialPlayerAId={h2hPlayerAId}
+                      seasonId={summary.activeSeason?.id ?? null}
+                    />
+                  )}
+                  {activePage === 'statistics' && (
+                    <StatisticsPage summary={summary} />
+                  )}
+                  {activePage === 'tournaments' && (
+                    <TournamentsPage
+                      tournaments={summary.tournaments}
+                      leader={summary.standings[0] ?? null}
+                      seasonName={summary.activeSeason?.name ?? 'Current Season'}
+                      isAdmin={userProfile?.role === 'admin'}
+                      onOpenAdminTournaments={() => {
+                        setAdminInitialTab('tournaments');
+                        navigate('settings');
+                      }}
+                    />
+                  )}
+                  {activePage === 'legends' && <LegendsPage />}
+                  {activePage === 'settings' && (
+                    <SettingsAdminPage
+                      userProfile={userProfile}
+                      players={summary.standings}
+                      matches={allMatches}
+                      tournaments={summary.tournaments}
+                      seasons={summary.seasons}
+                      activeSeason={summary.activeSeason}
+                      initialAdminTab={adminInitialTab}
+                      onSignIn={handleSignIn}
+                      onSignOut={handleSignOut}
+                      onRefresh={() => fetchLeagueData()}
+                    />
+                  )}
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           ) : null}

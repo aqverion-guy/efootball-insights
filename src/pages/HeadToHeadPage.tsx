@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { ArrowLeftRight } from 'lucide-react';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
+import { publicFetch } from '../lib/firebase.ts';
 import type { HeadToHeadDTO, PlayerStandingDTO } from '../types/league.ts';
 
 interface HeadToHeadPageProps {
@@ -56,7 +57,7 @@ export function HeadToHeadPage({
     });
     if (seasonId) params.set('seasonId', String(seasonId));
 
-    fetch(`/api/head-to-head?${params.toString()}`)
+    publicFetch(`/api/head-to-head?${params.toString()}`)
       .then(async (res) => {
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to load comparison.');

@@ -12,6 +12,7 @@ import {
 import { authFetch } from '../lib/firebase.ts';
 import { PlayerAvatar } from '../components/PlayerAvatar.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
+import { LEAGUE_IMAGES } from '../assets/images/index.ts';
 import type {
   AuthProfile,
   MatchDTO,
@@ -35,10 +36,10 @@ interface SettingsAdminPageProps {
 
 const AVATAR_PRESETS = [
   { label: 'Monogram Crest', value: '' },
-  { label: 'Pro Striker', value: '/src/assets/images/avatar_pro_striker_1798529954110.jpg' },
-  { label: 'Pro Playmaker', value: '/src/assets/images/avatar_pro_playmaker_1798529954017.jpg' },
-  { label: 'Pro Captain', value: '/src/assets/images/avatar_pro_captain_1798529952984.jpg' },
-  { label: 'Pro Tactician', value: '/src/assets/images/avatar_pro_tactician_1798529954028.jpg' },
+  { label: 'Pro Striker', value: LEAGUE_IMAGES.avatarStriker },
+  { label: 'Pro Playmaker', value: LEAGUE_IMAGES.avatarPlaymaker },
+  { label: 'Pro Captain', value: LEAGUE_IMAGES.avatarCaptain },
+  { label: 'Pro Tactician', value: LEAGUE_IMAGES.avatarTactician },
 ];
 
 export function SettingsAdminPage({
